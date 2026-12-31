@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Что выбрать? — рулетка решений</title>
-<meta name="description" content="Рулетка решений: что приготовить, какой фильм посмотреть, куда поехать. Задайте параметры — рулетка выберет за вас.">
+<meta name="description" content="Рулетка решений: что приготовить, какой фильм посмотреть, куда поехать.">
 <style>
   :root {
     --bg: #0b0d12;
-    --panel: rgba(23, 26, 33, 0.72);
+    --panel: rgba(23, 26, 33, 0.78);
     --panel-2: #1f2430;
     --text: #e8eaed;
     --muted: #9aa3b2;
@@ -16,6 +16,21 @@
     --accent-2: #4ad7ff;
     --ok: #3ddc97;
     --border: rgba(255,255,255,0.08);
+    --dropdown-bg: #1a1f2a;
+    --shadow: 0 18px 50px rgba(0,0,0,0.65);
+  }
+  body.light {
+    --bg: #f4f6fb;
+    --panel: rgba(255,255,255,0.82);
+    --panel-2: #eef1f8;
+    --text: #1a1f2a;
+    --muted: #5b6472;
+    --accent: #ff6b4a;
+    --accent-2: #1a9fd4;
+    --ok: #1fa971;
+    --border: rgba(0,0,0,0.08);
+    --dropdown-bg: #ffffff;
+    --shadow: 0 18px 50px rgba(20,30,50,0.18);
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -30,9 +45,11 @@
     padding: 24px 16px 56px;
     overflow-x: hidden;
     position: relative;
+    transition: background .4s ease, color .4s ease;
   }
   .bg-orbs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55; will-change: transform; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55; will-change: transform; transition: opacity .5s; }
+  body.light .orb { opacity: 0.35; }
   .orb.o1 { width: 520px; height: 520px; background: #ff6b4a; top: -180px; left: -140px; animation: drift1 22s ease-in-out infinite; }
   .orb.o2 { width: 460px; height: 460px; background: #4ad7ff; bottom: -200px; right: -120px; animation: drift2 26s ease-in-out infinite; }
   .orb.o3 { width: 380px; height: 380px; background: #b388ff; top: 40%; left: 55%; animation: drift3 30s ease-in-out infinite; }
@@ -40,7 +57,23 @@
   @keyframes drift2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-70px,-50px) scale(1.12); } }
   @keyframes drift3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-60px,80px) scale(0.9); } }
 
-  .app { width: 100%; max-width: 800px; position: relative; }
+  .app { width: 100%; max-width: 800px; position: relative; animation: pageIn .5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .nav { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+  .nav-btn {
+    text-decoration: none; color: var(--muted); padding: 8px 15px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel); font-size: 0.86rem;
+    transition: all .25s cubic-bezier(.2,.8,.2,1); position: relative; overflow: hidden;
+    cursor: pointer; font-family: inherit;
+  }
+  .nav-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, var(--accent), #ff9a4a); opacity: 0; transition: opacity .3s; z-index: -1; }
+  .nav-btn:hover { color: var(--text); transform: translateY(-1px); }
+  .nav-btn.active { color: #1a1200; border-color: transparent; font-weight: 600; box-shadow: 0 0 34px rgba(255,107,74,0.32); }
+  .nav-btn.active::after { opacity: 1; }
+  .nav .spacer { flex: 1; }
+
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   h1 {
     font-size: 1.55rem; margin: 0 0 3px; letter-spacing: -0.02em;
     background: linear-gradient(120deg, #fff 0%, #ffb38a 40%, #4ad7ff 80%);
@@ -48,15 +81,27 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: shimmer 6s linear infinite;
   }
+  body.light h1 { background: linear-gradient(120deg, #1a1f2a 0%, #ff6b4a 45%, #1a9fd4 85%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; }
   @keyframes shimmer { to { background-position: 200% center; } }
   .sub { color: var(--muted); margin: 0 0 16px; font-size: 0.9rem; }
 
+  .top-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 11px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: color .2s, border-color .2s, transform .15s, background .2s; font-size: 1.05rem;
+  }
+  .icon-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.off { color: #6b7280; opacity: 0.6; }
+
   .tabs { display: flex; gap: 7px; margin-bottom: 14px; flex-wrap: wrap; }
   .tab {
-    border: 1px solid var(--border); background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); background: var(--panel);
     color: var(--muted); padding: 8px 16px; border-radius: 999px; cursor: pointer;
     font-size: 0.86rem; transition: color .25s, border-color .25s, transform .2s, background .3s, box-shadow .3s;
-    position: relative; overflow: hidden;
+    position: relative; overflow: hidden; font-family: inherit;
   }
   .tab::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, var(--accent), #ff9a4a); opacity: 0; transition: opacity .3s; z-index: -1; }
   .tab:hover { color: var(--text); border-color: rgba(255,255,255,0.2); transform: translateY(-1px); }
@@ -69,8 +114,14 @@
     border-radius: 18px;
     padding: 16px;
     margin-bottom: 14px;
-    /* ВАЖНО: без backdrop-filter — он создаёт stacking context и запирает дропдаун под следующими карточками */
+    transition: background .4s, border-color .4s;
+    animation: cardIn .5s cubic-bezier(.2,.8,.2,1) both;
   }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .card:nth-child(1) { animation-delay: .05s; }
+  .card:nth-child(2) { animation-delay: .12s; }
+  .card:nth-child(3) { animation-delay: .19s; }
+  .card:nth-child(4) { animation-delay: .26s; }
   .card.params-card { position: relative; z-index: 30; }
   .card.wheel-card { position: relative; z-index: 10; }
   .card.history-card { position: relative; z-index: 5; }
@@ -92,97 +143,38 @@
   .chip:active { transform: scale(0.96); }
   .chip.on { background: rgba(74,215,255,0.16); border-color: var(--accent-2); color: var(--accent-2); box-shadow: 0 0 14px rgba(74,215,255,0.22); transform: translateY(-1px); }
 
-  /* ===== Кастомный дропдаун ===== */
-  .custom-select {
-    position: relative;
-    width: 100%;
-    z-index: 1;
-  }
+  .custom-select { position: relative; width: 100%; z-index: 1; }
   .custom-select.open { z-index: 999; }
   .cs-trigger {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 9px 12px;
-    border-radius: 10px;
-    font-size: 0.88rem;
-    cursor: pointer;
-    outline: none;
-    transition: border-color .25s, box-shadow .25s, background .25s, transform .15s;
-    text-align: left;
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 12px; border-radius: 10px; font-size: 0.88rem; cursor: pointer; outline: none;
+    transition: border-color .25s, box-shadow .25s, background .25s, transform .15s; text-align: left;
+    font-family: inherit;
   }
   .cs-trigger:hover { border-color: rgba(255,255,255,0.18); }
   .cs-trigger:active { transform: scale(0.995); }
-  .custom-select.open .cs-trigger {
-    border-color: var(--accent-2);
-    box-shadow: 0 0 0 3px rgba(74,215,255,0.15);
-    background: #232a38;
-  }
+  .custom-select.open .cs-trigger { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(74,215,255,0.15); }
   .cs-value { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .cs-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--accent-2);
-    box-shadow: 0 0 9px var(--accent-2);
-    flex-shrink: 0;
-    transition: transform .3s cubic-bezier(.2,1.6,.4,1), background .3s, box-shadow .3s;
-  }
-  .cs-text {
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .2s;
-  }
+  .cs-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 9px var(--accent-2); flex-shrink: 0; }
+  .cs-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cs-text.swap { animation: textSwap .32s cubic-bezier(.2,.8,.2,1); }
-  @keyframes textSwap {
-    0% { opacity: 0; transform: translateY(6px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  .cs-arrow {
-    flex-shrink: 0;
-    width: 16px; height: 16px;
-    color: var(--muted);
-    transition: transform .35s cubic-bezier(.2,1.4,.4,1), color .25s;
-  }
+  @keyframes textSwap { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+  .cs-arrow { flex-shrink: 0; width: 16px; height: 16px; color: var(--muted); transition: transform .35s cubic-bezier(.2,1.4,.4,1), color .25s; }
   .custom-select.open .cs-arrow { transform: rotate(180deg); color: var(--accent-2); }
-
   .cs-dropdown {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0; right: 0;
-    background: #1a1f2a;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: 0 18px 50px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.03);
-    padding: 5px;
-    overflow: hidden;
-    transform-origin: top center;
-    opacity: 0;
-    transform: translateY(-8px) scaleY(0.92) scaleX(0.98);
-    pointer-events: none;
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--dropdown-bg); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 5px; overflow: hidden; transform-origin: top center;
+    opacity: 0; transform: translateY(-8px) scaleY(0.92) scaleX(0.98); pointer-events: none;
     transition: opacity .2s ease, transform .28s cubic-bezier(.2,1.3,.4,1);
-    max-height: 250px;
-    overflow-y: auto;
+    max-height: 250px; overflow-y: auto;
   }
-  .custom-select.open .cs-dropdown {
-    opacity: 1;
-    transform: translateY(0) scaleY(1) scaleX(1);
-    pointer-events: auto;
-  }
+  .custom-select.open .cs-dropdown { opacity: 1; transform: translateY(0) scaleY(1) scaleX(1); pointer-events: auto; }
   .cs-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    font-size: 0.86rem;
-    color: var(--muted);
-    cursor: pointer;
-    opacity: 0;
-    transform: translateX(-6px);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 8px; font-size: 0.86rem; color: var(--muted); cursor: pointer;
+    opacity: 0; transform: translateX(-6px);
     transition: background .18s, color .18s, transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s;
   }
   .custom-select.open .cs-option { opacity: 1; transform: translateX(0); }
@@ -194,53 +186,37 @@
   .custom-select.open .cs-option:nth-child(6) { transition-delay: .17s; }
   .custom-select.open .cs-option:nth-child(7) { transition-delay: .20s; }
   .custom-select.open .cs-option:nth-child(8) { transition-delay: .23s; }
-
   .cs-option:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+  body.light .cs-option:hover { background: rgba(0,0,0,0.05); }
   .cs-option.selected { background: rgba(74,215,255,0.12); color: var(--accent-2); font-weight: 600; }
-  .cs-check {
-    width: 14px; height: 14px; flex-shrink: 0; color: var(--accent-2);
-    opacity: 0; transform: scale(0.4) rotate(-30deg);
-    transition: opacity .2s, transform .3s cubic-bezier(.2,1.6,.4,1);
-  }
+  .cs-check { width: 14px; height: 14px; flex-shrink: 0; color: var(--accent-2); opacity: 0; transform: scale(0.4) rotate(-30deg); transition: opacity .2s, transform .3s cubic-bezier(.2,1.6,.4,1); }
   .cs-option.selected .cs-check { opacity: 1; transform: scale(1) rotate(0); }
 
-  /* Рулетка */
+  .options-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); align-items: center; }
+  .toggle { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 0.8rem; color: var(--muted); user-select: none; transition: color .2s; }
+  .toggle:hover { color: var(--text); }
+  .toggle input { display: none; }
+  .toggle .track { width: 34px; height: 19px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); position: relative; transition: background .25s, border-color .25s; flex-shrink: 0; }
+  .toggle .track::after { content: ""; position: absolute; top: 50%; left: 2px; transform: translateY(-50%); width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: left .25s cubic-bezier(.2,1.4,.4,1), background .25s; }
+  .toggle input:checked + .track { background: rgba(74,215,255,0.22); border-color: var(--accent-2); }
+  .toggle input:checked + .track::after { left: 16px; background: var(--accent-2); }
+  .toggle input:checked ~ .toggle-label { color: var(--text); }
+  .mini-select { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 4px 8px; border-radius: 8px; font-size: 0.78rem; outline: none; cursor: pointer; font-family: inherit; }
+  .mini-select:focus { border-color: var(--accent-2); }
+
   .wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .wheel-box { position: relative; width: 300px; height: 300px; }
   .wheel-stage { width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1); will-change: transform; }
   .wheel-stage.spinning { transform: scale(1.03); }
-  .wheel {
-    width: 100%; height: 100%; border-radius: 50%;
-    border: 6px solid var(--panel-2);
-    box-shadow: 0 0 0 1px var(--border), 0 20px 60px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.4);
-    will-change: transform;
-  }
-  .pointer {
-    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
-    width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent;
-    border-top: 23px solid var(--accent); filter: drop-shadow(0 4px 10px rgba(255,107,74,0.7));
-    z-index: 4; transition: transform .12s ease;
-    animation: pointerPulse 2.4s ease-in-out infinite;
-  }
+  .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--panel-2); box-shadow: 0 0 0 1px var(--border), 0 20px 60px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.4); will-change: transform; }
+  body.light .wheel { box-shadow: 0 0 0 1px var(--border), 0 18px 44px rgba(20,30,50,0.22), inset 0 0 40px rgba(0,0,0,0.06); }
+  .pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 23px solid var(--accent); filter: drop-shadow(0 4px 10px rgba(255,107,74,0.7)); z-index: 4; transition: transform .12s ease; animation: pointerPulse 2.4s ease-in-out infinite; }
   @keyframes pointerPulse { 0%,100% { filter: drop-shadow(0 4px 10px rgba(255,107,74,0.6)); } 50% { filter: drop-shadow(0 4px 18px rgba(255,107,74,1)); } }
   .pointer.tick { transform: translateX(-50%) translateY(3px) scale(1.08); animation: none; }
-  .hub {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 46px; height: 46px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #2b3242, #12151c);
-    border: 3px solid var(--border); box-shadow: 0 0 22px rgba(0,0,0,0.7), inset 0 0 12px rgba(255,255,255,0.06);
-    z-index: 3; display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 0.65rem; font-weight: 700;
-  }
+  .hub { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2b3242, #12151c); border: 3px solid var(--border); box-shadow: 0 0 22px rgba(0,0,0,0.7), inset 0 0 12px rgba(255,255,255,0.06); z-index: 3; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.65rem; font-weight: 700; }
+  body.light .hub { background: radial-gradient(circle at 35% 30%, #ffffff, #dfe4ee); }
 
-  .btn {
-    border: none; cursor: pointer; font-size: 0.95rem; font-weight: 700;
-    padding: 12px 28px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent), #ff9a4a); color: #1a1200;
-    box-shadow: 0 8px 26px rgba(255,107,74,0.38);
-    transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .25s, opacity .2s;
-    position: relative; overflow: hidden;
-  }
+  .btn { border: none; cursor: pointer; font-size: 0.95rem; font-weight: 700; padding: 12px 28px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #ff9a4a); color: #1a1200; box-shadow: 0 8px 26px rgba(255,107,74,0.38); transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .25s, opacity .2s; position: relative; overflow: hidden; font-family: inherit; }
   .btn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.5) 50%, transparent 70%); transform: translateX(-100%); animation: btnShine 3.5s ease-in-out infinite; }
   @keyframes btnShine { 0%,60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
   .btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 36px rgba(255,107,74,0.5); }
@@ -250,79 +226,202 @@
 
   .result { text-align: center; min-height: 66px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
   .result .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-  .result .value {
-    font-size: 1.5rem; font-weight: 800;
-    background: linear-gradient(135deg, var(--accent-2), var(--ok));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    min-height: 1.3em;
-  }
+  .result .value { font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, var(--accent-2), var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent; min-height: 1.3em; }
   .result .value.pop { animation: popIn .6s cubic-bezier(.2,1.6,.4,1); }
-  @keyframes popIn {
-    0% { transform: scale(0.5) rotate(-4deg); opacity: 0; filter: blur(6px); }
-    60% { transform: scale(1.12) rotate(1deg); opacity: 1; filter: blur(0); }
-    100% { transform: scale(1) rotate(0); }
-  }
+  @keyframes popIn { 0% { transform: scale(0.5) rotate(-4deg); opacity: 0; filter: blur(6px); } 60% { transform: scale(1.12) rotate(1deg); opacity: 1; filter: blur(0); } 100% { transform: scale(1) rotate(0); } }
+  .result-actions { display: flex; gap: 8px; justify-content: center; margin-top: 4px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .result-actions.show { opacity: 1; pointer-events: auto; }
+  .link-btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 9px; font-size: 0.78rem; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+  .link-btn:hover { color: var(--text); border-color: var(--accent-2); transform: translateY(-1px); }
 
-  .history h3 { font-size: 0.74rem; color: var(--muted); margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.08em; }
-  .history-item {
-    display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px;
-    background: var(--panel-2); border-radius: 9px; margin-bottom: 6px; font-size: 0.82rem;
-    animation: histIn .4s cubic-bezier(.2,.8,.2,1) both; border-left: 3px solid var(--accent);
-  }
+  .history-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .history-head h3 { font-size: 0.74rem; color: var(--muted); margin: 0; text-transform: uppercase; letter-spacing: 0.08em; }
+  .history-item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--panel-2); border-radius: 9px; margin-bottom: 6px; font-size: 0.82rem; animation: histIn .4s cubic-bezier(.2,.8,.2,1) both; border-left: 3px solid var(--accent); }
   @keyframes histIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
   .history-item span:first-child { color: var(--muted); }
   .empty { color: var(--muted); font-size: 0.85rem; font-style: italic; }
 
+  .modal-overlay { position: fixed; inset: 0; background: rgba(5,7,12,0.7); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 2000; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .modal-overlay.show { opacity: 1; pointer-events: auto; }
+  .modal { background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 520px; max-height: 82vh; display: flex; flex-direction: column; box-shadow: var(--shadow); transform: translateY(14px) scale(0.97); transition: transform .3s cubic-bezier(.2,1.3,.4,1); }
+  body.light .modal { background: #ffffff; }
+  .modal-overlay.show .modal { transform: translateY(0) scale(1); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--border); }
+  .modal-head h2 { margin: 0; font-size: 1.05rem; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; line-height: 1; padding: 4px; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 16px 18px; overflow-y: auto; display: grid; gap: 10px; }
+  .edit-item { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; animation: histIn .3s cubic-bezier(.2,.8,.2,1) both; }
+  body.light .edit-item { background: #f4f6fb; }
+  .edit-item input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 0.86rem; outline: none; min-width: 0; }
+  .edit-item .del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 6px; transition: color .2s, background .2s; }
+  .edit-item .del:hover { color: #ff5a5a; background: rgba(255,90,90,0.1); }
+  .add-row { display: flex; gap: 8px; margin-top: 6px; }
+  .add-row input { flex: 1; background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 0.86rem; outline: none; }
+  body.light .add-row input { background: #f4f6fb; }
+  .add-row input:focus { border-color: var(--accent-2); }
+  .add-row button { background: var(--accent-2); color: #04131c; border: none; border-radius: 10px; padding: 0 16px; font-weight: 700; cursor: pointer; font-size: 0.86rem; transition: transform .15s; }
+  .add-row button:hover { transform: translateY(-1px); }
+  .modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 10px 18px; border-radius: 12px; font-size: 0.85rem; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s cubic-bezier(.2,1.4,.4,1); z-index: 3000; }
+  body.light .toast { background: #ffffff; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+
+  /* Встроенные секции статистики и настроек */
+  .section { display: none; animation: pageIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  .section.active { display: block; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat-tile { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; animation: cardIn .5s cubic-bezier(.2,.8,.2,1) both; }
+  .stat-tile .num { font-size: 1.6rem; font-weight: 800; background: linear-gradient(135deg, var(--accent-2), var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat-tile .cap { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+  .bars { display: grid; gap: 8px; margin-top: 12px; }
+  .bar-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; align-items: center; font-size: 0.82rem; animation: histIn .4s cubic-bezier(.2,.8,.2,1) both; }
+  .bar-track { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .bar-count { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 24px; text-align: right; }
+
+  .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row .meta { display: flex; flex-direction: column; gap: 2px; }
+  .setting-row .meta b { font-size: 0.9rem; }
+  .setting-row .meta span { font-size: 0.78rem; color: var(--muted); }
+  .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+  .switch input { display: none; }
+  .switch .slider { position: absolute; inset: 0; background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; transition: background .25s, border-color .25s; }
+  .switch .slider::before { content: ""; position: absolute; top: 50%; left: 3px; transform: translateY(-50%); width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: left .25s cubic-bezier(.2,1.4,.4,1), background .25s; }
+  .switch input:checked + .slider { background: rgba(74,215,255,0.22); border-color: var(--accent-2); }
+  .switch input:checked + .slider::before { left: 23px; background: var(--accent-2); }
+  .danger-btn { background: rgba(255,90,90,0.12); border: 1px solid rgba(255,90,90,0.35); color: #ff8a8a; padding: 8px 14px; border-radius: 10px; font-size: 0.82rem; cursor: pointer; transition: all .2s; font-family: inherit; }
+  .danger-btn:hover { background: rgba(255,90,90,0.2); transform: translateY(-1px); }
 </style>
 </head>
 <body>
-<div class="bg-orbs">
-  <div class="orb o1"></div>
-  <div class="orb o2"></div>
-  <div class="orb o3"></div>
-</div>
-
+<div class="bg-orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 <canvas id="confetti"></canvas>
 
 <div class="app">
-  <h1>Что выбрать?</h1>
-  <p class="sub">Задайте параметры — а рулетка решит за вас. Ссылкой можно делиться.</p>
+  <nav class="nav">
+    <button class="nav-btn active" data-section="roulette">🎯 Рулетка</button>
+    <button class="nav-btn" data-section="stats">📊 Статистика</button>
+    <button class="nav-btn" data-section="settings">⚙️ Настройки</button>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="themeBtn" title="Тема (T)">🌙</button>
+    <button class="icon-btn" id="soundBtn" title="Звук (M)">🔊</button>
+  </nav>
 
-  <div class="tabs" id="tabs">
-    <button class="tab active" data-mode="food">🍽️ Еда</button>
-    <button class="tab" data-mode="movie">🎬 Фильм</button>
-    <button class="tab" data-mode="trip">✈️ Поездка</button>
-  </div>
-
-  <div class="card params-card">
-    <div class="params" id="params"></div>
-  </div>
-
-  <div class="card wheel-card">
-    <div class="wheel-wrap">
-      <div class="wheel-box">
-        <div class="pointer" id="pointer"></div>
-        <div class="wheel-stage" id="wheelStage">
-          <canvas class="wheel" id="wheel" width="680" height="680"></canvas>
-        </div>
-        <div class="hub">GO</div>
-      </div>
-      <button class="btn" id="spinBtn">Крутить рулетку</button>
-      <div class="result" id="result">
-        <div class="label">Результат</div>
-        <div class="value" id="resultValue">—</div>
+  <!-- ===== РУЛЕТКА ===== -->
+  <section class="section active" id="sec-roulette">
+    <div class="topbar">
+      <div>
+        <h1>Что выбрать?</h1>
+        <p class="sub">Задайте параметры — а рулетка решит за вас.</p>
       </div>
     </div>
-  </div>
 
-  <div class="card history-card">
-    <div class="history">
-      <h3>История</h3>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-mode="food">🍽️ Еда</button>
+      <button class="tab" data-mode="movie">🎬 Фильм</button>
+      <button class="tab" data-mode="trip">✈️ Поездка</button>
+    </div>
+
+    <div class="card params-card">
+      <div class="params" id="params"></div>
+      <div class="options-row">
+        <label class="toggle"><input type="checkbox" id="excludeRecent"><span class="track"></span><span class="toggle-label">Не повторять недавнее</span></label>
+        <label class="toggle"><span class="toggle-label">Победителей:</span>
+          <select class="mini-select" id="winnersCount"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+        </label>
+        <button class="link-btn" id="editBtn">✏️ Свои варианты</button>
+      </div>
+    </div>
+
+    <div class="card wheel-card">
+      <div class="wheel-wrap">
+        <div class="wheel-box">
+          <div class="pointer" id="pointer"></div>
+          <div class="wheel-stage" id="wheelStage"><canvas class="wheel" id="wheel" width="680" height="680"></canvas></div>
+          <div class="hub">GO</div>
+        </div>
+        <button class="btn" id="spinBtn">Крутить рулетку</button>
+        <div class="result"><div class="label">Результат</div><div class="value" id="resultValue">—</div>
+          <div class="result-actions" id="resultActions"><button class="link-btn" id="shareBtn">🔗 Поделиться</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card history-card">
+      <div class="history-head"><h3>История</h3><button class="link-btn" id="clearHistory" style="display:none">Очистить</button></div>
       <div id="history"><div class="empty">Пока пусто</div></div>
+    </div>
+  </section>
+
+  <!-- ===== СТАТИСТИКА ===== -->
+  <section class="section" id="sec-stats">
+    <h1>Статистика</h1>
+    <p class="sub">Что выпадало чаще всего.</p>
+    <div class="card">
+      <div class="stat-grid" id="statTiles"></div>
+    </div>
+    <div class="card">
+      <div class="history-head"><h3>Топ-10 вариантов</h3></div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+
+  <!-- ===== НАСТРОЙКИ ===== -->
+  <section class="section" id="sec-settings">
+    <h1>Настройки</h1>
+    <p class="sub">Тема, звук и управление данными.</p>
+    <div class="card">
+      <div class="setting-row">
+        <div class="meta"><b>Светлая тема</b><span>Переключается кнопкой 🌙 в шапке</span></div>
+        <label class="switch"><input type="checkbox" id="setTheme"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div class="meta"><b>Звук</b><span>Щелчки при вращении и звук победы</span></div>
+        <label class="switch"><input type="checkbox" id="setSound"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div class="meta"><b>Не повторять недавнее</b><span>Исключать варианты из последних вращений</span></div>
+        <label class="switch"><input type="checkbox" id="setExclude"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div class="meta"><b>Победителей за раз</b><span>Сколько вариантов показывать</span></div>
+        <select class="mini-select" id="setWinners"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="setting-row">
+        <div class="meta"><b>История</b><span>Очистить список прошлых выборов</span></div>
+        <button class="danger-btn" id="clearHist">Очистить</button>
+      </div>
+      <div class="setting-row">
+        <div class="meta"><b>Недавние</b><span>Сбросить список «не повторять»</span></div>
+        <button class="danger-btn" id="clearRecent">Сбросить</button>
+      </div>
+      <div class="setting-row">
+        <div class="meta"><b>Сброс всего</b><span>Удалить все данные и настройки</span></div>
+        <button class="danger-btn" id="resetAll">Сбросить всё</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Свои варианты</h2><button class="modal-close" id="modalClose">✕</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="link-btn" id="resetCustom">Сбросить к стандартным</button>
+      <button class="btn" id="modalDone" style="padding:8px 20px;font-size:.85rem">Готово</button>
     </div>
   </div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
 // ================= ДАННЫЕ =================
@@ -446,22 +545,31 @@ const DATA = {
   }
 };
 
+// ================= ХРАНИЛИЩЕ =================
+const STORE = {
+  get(key, fallback) {
+    try { const v = localStorage.getItem("choose_" + key); return v ? JSON.parse(v) : fallback; }
+    catch (e) { return fallback; }
+  },
+  set(key, val) { try { localStorage.setItem("choose_" + key, JSON.stringify(val)); } catch (e) {} },
+  remove(key) { try { localStorage.removeItem("choose_" + key); } catch (e) {} }
+};
+
 // ================= СОСТОЯНИЕ =================
 let mode = "food";
 let selected = {};
 let currentPool = [];
 let history = [];
 let winnerIndex = -1;
-let highlight = 0;
-let highlightTarget = 0;
+let highlight = 0, highlightTarget = 0;
 let spinning = false;
-let rotation = 0;
-let spinFrom = 0;
-let spinTo = 0;
-let spinStart = 0;
-let spinDuration = 0;
-let spinRaf = null;
-let lastTickAngle = 0;
+let rotation = 0, spinFrom = 0, spinTo = 0, spinStart = 0, spinDuration = 0;
+let spinRaf = null, lastTickAngle = 0;
+let pendingWinners = [];
+let customItems = STORE.get("custom", {});
+let recentWinners = STORE.get("recent", []);
+let excludeRecent = STORE.get("excludeRecent", false);
+let winnersCount = STORE.get("winnersCount", 1);
 
 const $ = (id) => document.getElementById(id);
 const wheelCanvas = $("wheel");
@@ -472,13 +580,12 @@ const stageEl = $("wheelStage");
 // ================= ЗВУК =================
 let audioCtx = null;
 function initAudio() {
-  if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-  }
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 }
+function soundOn() { return STORE.get("sound", true); }
 function playTick(strength = 1) {
-  if (!audioCtx) return;
+  if (!soundOn() || !audioCtx) return;
   const now = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
@@ -493,13 +600,12 @@ function playTick(strength = 1) {
   setTimeout(() => pointerEl.classList.remove("tick"), 60);
 }
 function playWin() {
-  if (!audioCtx) return;
+  if (!soundOn() || !audioCtx) return;
   const now = audioCtx.currentTime;
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = f;
+    osc.type = "sine"; osc.frequency.value = f;
     const t = now + i * 0.09;
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
@@ -509,7 +615,42 @@ function playWin() {
   });
 }
 
-// ================= ИНИЦИАЛИЗАЦИЯ =================
+// ================= ТЕМА =================
+function applyTheme() {
+  const theme = STORE.get("theme", "dark");
+  document.body.classList.toggle("light", theme === "light");
+  const btn = $("themeBtn");
+  if (btn) btn.textContent = theme === "light" ? "☀️" : "🌙";
+}
+applyTheme();
+$("themeBtn").addEventListener("click", () => {
+  const isLight = document.body.classList.contains("light");
+  STORE.set("theme", isLight ? "dark" : "light");
+  applyTheme();
+});
+
+// ================= ЗВУК-КНОПКА =================
+$("soundBtn").textContent = STORE.get("sound", true) ? "🔊" : "🔇";
+$("soundBtn").classList.toggle("off", !STORE.get("sound", true));
+$("soundBtn").addEventListener("click", () => {
+  const now = !STORE.get("sound", true);
+  STORE.set("sound", now);
+  $("soundBtn").textContent = now ? "🔊" : "🔇";
+  $("soundBtn").classList.toggle("off", !now);
+  if (now) initAudio();
+});
+
+// ================= ТОСТ =================
+let toastTimer = null;
+function showToast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ================= ИНИЦИАЛИЗАЦИЯ ВЫБОРА =================
 function initSelected() {
   for (const m in DATA) {
     selected[m] = {};
@@ -547,26 +688,18 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".custom-select")) closeAllDropdowns();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeAllDropdowns();
+  if (e.key === "Escape") { closeAllDropdowns(); closeModal(); }
 });
 
 function createCustomSelect(param, currentValue) {
   const wrapper = document.createElement("div");
   wrapper.className = "custom-select";
-
   const trigger = document.createElement("button");
   trigger.type = "button";
   trigger.className = "cs-trigger";
   trigger.innerHTML = `
-    <span class="cs-value">
-      <span class="cs-dot"></span>
-      <span class="cs-text">${currentValue}</span>
-    </span>
-    <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="6 9 12 15 18 9"></polyline>
-    </svg>
-  `;
-
+    <span class="cs-value"><span class="cs-dot"></span><span class="cs-text">${currentValue}</span></span>
+    <svg class="cs-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
   const dropdown = document.createElement("div");
   dropdown.className = "cs-dropdown";
   const textEl = trigger.querySelector(".cs-text");
@@ -574,24 +707,16 @@ function createCustomSelect(param, currentValue) {
   param.options.forEach(opt => {
     const item = document.createElement("div");
     item.className = "cs-option" + (opt === currentValue ? " selected" : "");
-    item.innerHTML = `
-      <span>${opt}</span>
-      <svg class="cs-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-    `;
+    item.innerHTML = `<span>${opt}</span><svg class="cs-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
     item.addEventListener("click", (e) => {
       e.stopPropagation();
       selected[mode][param.id] = opt;
       dropdown.querySelectorAll(".cs-option").forEach(o => o.classList.remove("selected"));
       item.classList.add("selected");
-      textEl.classList.remove("swap");
-      void textEl.offsetWidth;
-      textEl.textContent = opt;
-      textEl.classList.add("swap");
+      textEl.classList.remove("swap"); void textEl.offsetWidth;
+      textEl.textContent = opt; textEl.classList.add("swap");
       wrapper.classList.remove("open");
-      updatePool();
-      writeURL();
+      updatePool(); writeURL();
     });
     dropdown.appendChild(item);
   });
@@ -613,16 +738,13 @@ function renderParams() {
   const box = $("params");
   const cfg = DATA[mode];
   box.innerHTML = "";
-
   cfg.params.forEach(p => {
     const field = document.createElement("div");
     field.className = "field";
-
     const label = document.createElement("label");
     label.className = "field-label";
     label.textContent = p.label;
     field.appendChild(label);
-
     if (p.type === "chips") {
       const chips = document.createElement("div");
       chips.className = "chips";
@@ -633,8 +755,7 @@ function renderParams() {
         chip.addEventListener("click", () => {
           selected[mode][p.id] = opt;
           chips.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.textContent === opt));
-          updatePool();
-          writeURL();
+          updatePool(); writeURL();
         });
         chips.appendChild(chip);
       });
@@ -647,28 +768,44 @@ function renderParams() {
 }
 
 // ================= ФИЛЬТРАЦИЯ =================
+function getAllItems() {
+  const base = DATA[mode].items;
+  const mine = (customItems[mode] || []).map(name => ({
+    name, tags: [selected[mode][DATA[mode].params[0].id]], custom: true,
+    cuisine: mode === "food" ? "Любая" : undefined,
+    genre: mode === "movie" ? "Любой" : undefined,
+    budget: mode === "trip" ? "Любой" : undefined
+  }));
+  return base.concat(mine);
+}
+
 function filterItems() {
   const cfg = DATA[mode];
-  const sel = selected[mode];
   const [moodParam, secondParam] = cfg.params;
-  const mood = sel[moodParam.id];
-  const second = sel[secondParam.id];
-
-  return cfg.items.filter(it => {
-    const okMood = it.tags.includes(mood);
+  const mood = selected[mode][moodParam.id];
+  const second = selected[mode][secondParam.id];
+  let pool = getAllItems().filter(it => {
+    const okMood = it.custom || it.tags.includes(mood);
     let okSecond = true;
-    if (secondParam.id === "cuisine") okSecond = second === "Любая" || it.cuisine === second;
-    if (secondParam.id === "genre") okSecond = second === "Любой" || it.genre === second;
-    if (secondParam.id === "budget") okSecond = second === "Любой" || it.budget === second;
+    if (!it.custom) {
+      if (secondParam.id === "cuisine") okSecond = second === "Любая" || it.cuisine === second;
+      if (secondParam.id === "genre") okSecond = second === "Любой" || it.genre === second;
+      if (secondParam.id === "budget") okSecond = second === "Любой" || it.budget === second;
+    }
     return okMood && okSecond;
   });
+  if (excludeRecent) {
+    const recent = new Set(recentWinners.slice(-6));
+    const filtered = pool.filter(it => !recent.has(it.name));
+    if (filtered.length) pool = filtered;
+  }
+  return pool;
 }
 
 function updatePool() {
   currentPool = filterItems();
   winnerIndex = -1;
-  highlight = 0;
-  highlightTarget = 0;
+  highlight = 0; highlightTarget = 0;
   if (currentPool.length === 0) {
     $("resultValue").textContent = "Нет вариантов — ослабьте фильтры";
     $("resultValue").style.fontSize = "0.9rem";
@@ -685,72 +822,33 @@ function updatePool() {
 const SECTOR_COLORS = ["#ff6b4a", "#4ad7ff", "#3ddc97", "#ffd166", "#b388ff", "#ff8fab", "#5eead4", "#f97316"];
 
 function drawWheel() {
-  const W = wheelCanvas.width;
-  const R = W / 2;
+  const W = wheelCanvas.width, R = W / 2;
   ctx.clearRect(0, 0, W, W);
-
   if (currentPool.length === 0) {
-    ctx.beginPath();
-    ctx.arc(R, R, R - 8, 0, Math.PI * 2);
-    ctx.fillStyle = "#1f2430";
-    ctx.fill();
-    ctx.fillStyle = "#9aa3b2";
-    ctx.font = "bold 28px system-ui";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("Нет вариантов", R, R);
-    return;
+    ctx.beginPath(); ctx.arc(R, R, R - 8, 0, Math.PI * 2); ctx.fillStyle = "#1f2430"; ctx.fill();
+    ctx.fillStyle = "#9aa3b2"; ctx.font = "bold 28px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("Нет вариантов", R, R); return;
   }
-
-  const n = currentPool.length;
-  const slice = (Math.PI * 2) / n;
-
+  const n = currentPool.length, slice = (Math.PI * 2) / n;
   for (let i = 0; i < n; i++) {
-    const start = i * slice - Math.PI / 2;
-    const end = start + slice;
-    ctx.beginPath();
-    ctx.moveTo(R, R);
-    ctx.arc(R, R, R - 8, start, end);
-    ctx.closePath();
-    ctx.fillStyle = SECTOR_COLORS[i % SECTOR_COLORS.length];
-    ctx.fill();
-
+    const start = i * slice - Math.PI / 2, end = start + slice;
+    ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R - 8, start, end); ctx.closePath();
+    ctx.fillStyle = SECTOR_COLORS[i % SECTOR_COLORS.length]; ctx.fill();
     if (i === winnerIndex && highlight > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = highlight * 0.55;
-      ctx.beginPath();
-      ctx.moveTo(R, R);
-      ctx.arc(R, R, R - 8, start, end);
-      ctx.closePath();
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = highlight * 0.55;
+      ctx.beginPath(); ctx.moveTo(R, R); ctx.arc(R, R, R - 8, start, end); ctx.closePath();
+      ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
     }
-
-    ctx.strokeStyle = "rgba(15,17,21,0.4)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.save();
-    ctx.translate(R, R);
-    ctx.rotate(start + slice / 2);
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#14161c";
-    const label = currentPool[i].name.length > 17
-      ? currentPool[i].name.slice(0, 16) + "…"
-      : currentPool[i].name;
+    ctx.strokeStyle = "rgba(15,17,21,0.4)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.translate(R, R); ctx.rotate(start + slice / 2);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = "#14161c";
+    const label = currentPool[i].name.length > 17 ? currentPool[i].name.slice(0, 16) + "…" : currentPool[i].name;
     const fontSize = Math.max(12, Math.min(26, 36 - n * 0.6));
     ctx.font = `bold ${fontSize}px system-ui`;
-    ctx.fillText(label, R - 28, 0);
-    ctx.restore();
+    ctx.fillText(label, R - 28, 0); ctx.restore();
   }
-
-  ctx.beginPath();
-  ctx.arc(R, R, R - 6, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255,255,255,0.06)";
-  ctx.lineWidth = 4;
-  ctx.stroke();
+  ctx.beginPath(); ctx.arc(R, R, R - 6, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 4; ctx.stroke();
 }
 
 // ================= ПРОКРУТКА =================
@@ -767,9 +865,15 @@ function spin() {
   stageEl.classList.add("spinning");
   highlightTarget = 0;
 
-  const n = currentPool.length;
-  const sliceDeg = 360 / n;
-  winnerIndex = Math.floor(Math.random() * n);
+  const n = currentPool.length, sliceDeg = 360 / n;
+  const count = Math.min(winnersCount, n);
+  const indices = [], poolCopy = currentPool.map((_, i) => i);
+  for (let i = 0; i < count; i++) {
+    const pos = Math.floor(Math.random() * poolCopy.length);
+    indices.push(poolCopy.splice(pos, 1)[0]);
+  }
+  winnerIndex = indices[0];
+  pendingWinners = indices.map(i => currentPool[i].name);
 
   const targetMod = ((-(winnerIndex * sliceDeg + sliceDeg / 2)) % 360 + 360) % 360;
   const currentMod = ((rotation % 360) + 360) % 360;
@@ -778,12 +882,9 @@ function spin() {
   const extraTurns = 6 + Math.floor(Math.random() * 4);
   const totalDelta = extraTurns * 360 + deltaMod;
 
-  spinFrom = rotation;
-  spinTo = rotation + totalDelta;
-  spinStart = performance.now();
-  spinDuration = 4200 + Math.random() * 600;
+  spinFrom = rotation; spinTo = rotation + totalDelta;
+  spinStart = performance.now(); spinDuration = 4200 + Math.random() * 600;
   lastTickAngle = spinFrom;
-
   if (spinRaf) cancelAnimationFrame(spinRaf);
   spinRaf = requestAnimationFrame(animateSpin);
 }
@@ -792,35 +893,31 @@ function animateSpin(now) {
   const t = Math.min(1, (now - spinStart) / spinDuration);
   const eased = spinEase(t);
   rotation = spinFrom + (spinTo - spinFrom) * eased;
-
   const sliceDeg = 360 / currentPool.length;
   const traveled = rotation - lastTickAngle;
   if (traveled >= sliceDeg) {
     const ticks = Math.floor(traveled / sliceDeg);
     lastTickAngle += ticks * sliceDeg;
-    const strength = Math.max(0.25, 1 - t * 0.8);
-    playTick(strength);
+    playTick(Math.max(0.25, 1 - t * 0.8));
   }
-
   wheelCanvas.style.transform = `rotate(${rotation}deg)`;
-
-  const dt = 1 / 60;
-  highlight += (highlightTarget - highlight) * Math.min(1, dt * 6);
+  highlight += (highlightTarget - highlight) * Math.min(1, (1 / 60) * 6);
   drawWheel();
-
-  if (t < 1) {
-    spinRaf = requestAnimationFrame(animateSpin);
-  } else {
-    rotation = spinTo;
-    wheelCanvas.style.transform = `rotate(${rotation}deg)`;
-    spinning = false;
-    $("spinBtn").disabled = false;
+  if (t < 1) spinRaf = requestAnimationFrame(animateSpin);
+  else {
+    rotation = spinTo; wheelCanvas.style.transform = `rotate(${rotation}deg)`;
+    spinning = false; $("spinBtn").disabled = false;
     stageEl.classList.remove("spinning");
     highlightTarget = 1;
-
-    const winner = currentPool[winnerIndex];
-    showResult(winner.name);
-    addHistory(winner.name);
+    const names = pendingWinners;
+    const el = $("resultValue");
+    el.textContent = names.length === 1 ? names[0] : names.join(" · ");
+    el.style.fontSize = names.join(" · ").length > 22 ? "1.1rem" : "";
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    $("resultActions").classList.add("show");
+    names.forEach(name => addHistory(name));
+    recentWinners = recentWinners.concat(names).slice(-20);
+    STORE.set("recent", recentWinners);
     playWin();
     burstConfetti();
     drawWheel();
@@ -828,133 +925,269 @@ function animateSpin(now) {
   }
 }
 
-function showResult(name) {
-  const el = $("resultValue");
-  el.textContent = name;
-  el.style.fontSize = "";
-  el.classList.remove("pop");
-  void el.offsetWidth;
-  el.classList.add("pop");
-}
-
 function addHistory(name) {
-  history.unshift({ mode, name, time: new Date() });
-  history = history.slice(0, 8);
+  history.unshift({ mode, name, time: Date.now() });
+  history = history.slice(0, 100);
+  STORE.set("history", history);
   renderHistory();
 }
 
 function renderHistory() {
   const box = $("history");
-  if (history.length === 0) {
-    box.innerHTML = '<div class="empty">Пока пусто</div>';
-    return;
-  }
+  $("clearHistory").style.display = history.length ? "inline-flex" : "none";
+  if (history.length === 0) { box.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
   const modeNames = { food: "Еда", movie: "Фильм", trip: "Поездка" };
-  box.innerHTML = history.map((h, i) => `
+  box.innerHTML = history.slice(0, 8).map((h, i) => `
     <div class="history-item" style="animation-delay:${i * 0.04}s">
-      <span>${modeNames[h.mode]}</span>
-      <strong>${h.name}</strong>
-    </div>
-  `).join("");
+      <span>${modeNames[h.mode] || h.mode}</span><strong>${h.name}</strong>
+    </div>`).join("");
 }
 
 // ================= КОНФЕТТИ =================
 const confettiCanvas = $("confetti");
 const cctx = confettiCanvas.getContext("2d");
-let confettiParticles = [];
-let confettiRaf = null;
-
-function resizeConfetti() {
-  confettiCanvas.width = window.innerWidth;
-  confettiCanvas.height = window.innerHeight;
-}
-resizeConfetti();
-window.addEventListener("resize", resizeConfetti);
+let confettiParticles = [], confettiRaf = null;
 
 function burstConfetti() {
-  const cx = window.innerWidth / 2;
-  const cy = window.innerHeight / 2 - 80;
+  confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2 - 80;
   const colors = ["#ff6b4a", "#4ad7ff", "#3ddc97", "#ffd166", "#b388ff", "#ff8fab"];
   for (let i = 0; i < 90; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 4 + Math.random() * 9;
+    const angle = Math.random() * Math.PI * 2, speed = 4 + Math.random() * 9;
     confettiParticles.push({
-      x: cx, y: cy,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 3,
-      size: 4 + Math.random() * 6,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.4,
-      life: 1,
-      decay: 0.008 + Math.random() * 0.008,
+      x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3,
+      size: 4 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.4,
+      life: 1, decay: 0.008 + Math.random() * 0.008,
       shape: Math.random() > 0.5 ? "rect" : "circle"
     });
   }
   if (!confettiRaf) confettiRaf = requestAnimationFrame(drawConfetti);
 }
-
 function drawConfetti() {
   cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
   let alive = false;
   for (const p of confettiParticles) {
     if (p.life <= 0) continue;
     alive = true;
-    p.vy += 0.25;
-    p.vx *= 0.99;
-    p.x += p.vx;
-    p.y += p.vy;
-    p.rot += p.vr;
-    p.life -= p.decay;
-
-    cctx.save();
-    cctx.globalAlpha = Math.max(0, p.life);
-    cctx.translate(p.x, p.y);
-    cctx.rotate(p.rot);
-    cctx.fillStyle = p.color;
-    if (p.shape === "rect") {
-      cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-    } else {
-      cctx.beginPath();
-      cctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
-      cctx.fill();
-    }
+    p.vy += 0.25; p.vx *= 0.99; p.x += p.vx; p.y += p.vy;
+    p.rot += p.vr; p.life -= p.decay;
+    cctx.save(); cctx.globalAlpha = Math.max(0, p.life);
+    cctx.translate(p.x, p.y); cctx.rotate(p.rot); cctx.fillStyle = p.color;
+    if (p.shape === "rect") cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+    else { cctx.beginPath(); cctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); cctx.fill(); }
     cctx.restore();
   }
   confettiParticles = confettiParticles.filter(p => p.life > 0);
-  if (alive) {
-    confettiRaf = requestAnimationFrame(drawConfetti);
-  } else {
-    confettiRaf = null;
-    cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  if (alive) confettiRaf = requestAnimationFrame(drawConfetti);
+  else { confettiRaf = null; cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
+}
+
+// ================= РЕДАКТОР СВОИХ ВАРИАНТОВ =================
+let modalMode = mode;
+function openModal() {
+  modalMode = mode;
+  $("modalTitle").textContent = "Свои варианты — " + ({ food: "Еда", movie: "Фильм", trip: "Поездка" }[mode]);
+  renderModalBody();
+  $("modalOverlay").classList.add("show");
+}
+function closeModal() { $("modalOverlay").classList.remove("show"); }
+function renderModalBody() {
+  const body = $("modalBody");
+  const list = customItems[modalMode] || [];
+  body.innerHTML = "";
+  if (list.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty"; empty.textContent = "Своих вариантов пока нет. Добавьте ниже.";
+    body.appendChild(empty);
   }
+  list.forEach((name, idx) => {
+    const row = document.createElement("div"); row.className = "edit-item";
+    row.style.animationDelay = (idx * 0.03) + "s";
+    const input = document.createElement("input"); input.value = name;
+    input.addEventListener("change", () => {
+      customItems[modalMode][idx] = input.value.trim() || name;
+      STORE.set("custom", customItems); updatePool();
+    });
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "✕";
+    del.addEventListener("click", () => {
+      customItems[modalMode].splice(idx, 1);
+      STORE.set("custom", customItems); renderModalBody(); updatePool();
+    });
+    row.appendChild(input); row.appendChild(del); body.appendChild(row);
+  });
+  const addRow = document.createElement("div"); addRow.className = "add-row";
+  const addInput = document.createElement("input"); addInput.placeholder = "Новый вариант…";
+  const addBtn = document.createElement("button"); addBtn.textContent = "+";
+  function addCustom() {
+    const v = addInput.value.trim(); if (!v) return;
+    if (!customItems[modalMode]) customItems[modalMode] = [];
+    customItems[modalMode].push(v);
+    STORE.set("custom", customItems);
+    addInput.value = ""; renderModalBody(); updatePool();
+  }
+  addInput.addEventListener("keydown", e => { if (e.key === "Enter") addCustom(); });
+  addBtn.addEventListener("click", addCustom);
+  addRow.appendChild(addInput); addRow.appendChild(addBtn); body.appendChild(addRow);
 }
 
 // ================= ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ =================
-$("tabs").addEventListener("click", (e) => {
-  const tab = e.target.closest(".tab");
-  if (!tab || spinning) return;
-  mode = tab.dataset.mode;
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
-  rotation = 0;
-  wheelCanvas.style.transform = "rotate(0deg)";
+function switchMode(m) {
+  if (spinning) return;
+  mode = m;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+  rotation = 0; wheelCanvas.style.transform = "rotate(0deg)";
   highlight = 0; highlightTarget = 0;
   closeAllDropdowns();
-  renderParams();
-  updatePool();
-  writeURL();
-  drawWheel();
+  renderParams(); updatePool(); writeURL(); drawWheel();
+}
+
+// ================= НАВИГАЦИЯ ПО СЕКЦИЯМ =================
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.section;
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "sec-" + target));
+    if (target === "stats") renderStats();
+    if (target === "settings") syncSettingsUI();
+  });
 });
 
+// ================= СТАТИСТИКА =================
+function renderStats() {
+  const hist = STORE.get("history", []);
+  const tiles = $("statTiles");
+  const counts = { food: 0, movie: 0, trip: 0 };
+  hist.forEach(h => { if (counts[h.mode] !== undefined) counts[h.mode]++; });
+  tiles.innerHTML = `
+    <div class="stat-tile"><div class="num">${hist.length}</div><div class="cap">Всего выборов</div></div>
+    <div class="stat-tile"><div class="num">${counts.food}</div><div class="cap">Еда</div></div>
+    <div class="stat-tile"><div class="num">${counts.movie}</div><div class="cap">Фильмы</div></div>
+    <div class="stat-tile"><div class="num">${counts.trip}</div><div class="cap">Поездки</div></div>`;
+
+  const freq = {};
+  hist.forEach(h => { freq[h.name] = (freq[h.name] || 0) + 1; });
+  const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const bars = $("bars");
+  if (sorted.length === 0) {
+    bars.innerHTML = '<div class="empty">Нет данных для графика. Покрутите рулетку.</div>';
+    return;
+  }
+  const max = sorted[0][1];
+  bars.innerHTML = sorted.map(([name, cnt], i) => `
+    <div class="bar-row" style="animation-delay:${i * 0.05}s">
+      <span>${name}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:0%" data-w="${(cnt / max) * 100}%"></div></div>
+      <span class="bar-count">${cnt}</span>
+    </div>`).join("");
+  requestAnimationFrame(() => {
+    document.querySelectorAll(".bar-fill").forEach(el => { el.style.width = el.dataset.w; });
+  });
+}
+
+// ================= НАСТРОЙКИ =================
+function syncSettingsUI() {
+  $("setTheme").checked = STORE.get("theme", "dark") === "light";
+  $("setSound").checked = STORE.get("sound", true);
+  $("setExclude").checked = STORE.get("excludeRecent", false);
+  $("setWinners").value = String(STORE.get("winnersCount", 1));
+}
+$("setTheme").addEventListener("change", () => {
+  STORE.set("theme", $("setTheme").checked ? "light" : "dark"); applyTheme();
+});
+$("setSound").addEventListener("change", () => {
+  STORE.set("sound", $("setSound").checked);
+  if ($("setSound").checked) initAudio();
+  $("soundBtn").textContent = $("setSound").checked ? "🔊" : "🔇";
+  $("soundBtn").classList.toggle("off", !$("setSound").checked);
+});
+$("setExclude").addEventListener("change", () => {
+  excludeRecent = $("setExclude").checked;
+  STORE.set("excludeRecent", excludeRecent);
+  $("excludeRecent").checked = excludeRecent;
+  updatePool();
+});
+$("setWinners").addEventListener("change", () => {
+  winnersCount = parseInt($("setWinners").value, 10);
+  STORE.set("winnersCount", winnersCount);
+  $("winnersCount").value = String(winnersCount);
+});
+$("clearHist").addEventListener("click", () => {
+  history = []; STORE.set("history", history); renderHistory(); showToast("История очищена");
+});
+$("clearRecent").addEventListener("click", () => {
+  recentWinners = []; STORE.set("recent", recentWinners); showToast("Недавние очищены");
+});
+$("resetAll").addEventListener("click", () => {
+  if (!confirm("Сбросить все настройки и данные?")) return;
+  ["theme", "sound", "excludeRecent", "winnersCount", "history", "recent", "custom"].forEach(k => STORE.remove(k));
+  showToast("Всё сброшено. Перезагрузка…");
+  setTimeout(() => location.reload(), 800);
+});
+
+// ================= ПРИВЯЗКИ РУЛЕТКИ =================
+$("tabs").addEventListener("click", (e) => {
+  const tab = e.target.closest(".tab"); if (!tab || spinning) return;
+  switchMode(tab.dataset.mode);
+});
 $("spinBtn").addEventListener("click", spin);
+$("editBtn").addEventListener("click", openModal);
+$("modalClose").addEventListener("click", closeModal);
+$("modalDone").addEventListener("click", closeModal);
+$("modalOverlay").addEventListener("click", (e) => { if (e.target === $("modalOverlay")) closeModal(); });
+$("resetCustom").addEventListener("click", () => {
+  customItems[modalMode] = []; STORE.set("custom", customItems);
+  renderModalBody(); updatePool(); showToast("Свои варианты сброшены");
+});
+$("excludeRecent").checked = excludeRecent;
+$("excludeRecent").addEventListener("change", (e) => {
+  excludeRecent = e.target.checked; STORE.set("excludeRecent", excludeRecent); updatePool();
+  $("setExclude").checked = excludeRecent;
+});
+$("winnersCount").value = String(winnersCount);
+$("winnersCount").addEventListener("change", (e) => {
+  winnersCount = parseInt(e.target.value, 10); STORE.set("winnersCount", winnersCount);
+  $("setWinners").value = String(winnersCount);
+});
+$("clearHistory").addEventListener("click", () => {
+  history = []; STORE.set("history", history); renderHistory(); showToast("История очищена");
+});
+$("shareBtn").addEventListener("click", async () => {
+  const names = pendingWinners.length ? pendingWinners : [$("resultValue").textContent];
+  const text = `Рулетка выбрала: ${names.join(" · ")}`;
+  const url = location.href;
+  try {
+    if (navigator.share) await navigator.share({ title: "Что выбрать?", text, url });
+    else { await navigator.clipboard.writeText(text + " — " + url); showToast("Скопировано в буфер обмена"); }
+  } catch (e) {
+    try { await navigator.clipboard.writeText(text + " — " + url); showToast("Скопировано в буфер обмена"); }
+    catch (e2) { showToast("Не удалось скопировать"); }
+  }
+});
+
+// ================= ГОРЯЧИЕ КЛАВИШИ =================
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+  if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); spin(); }
+  else if (e.key === "1") switchMode("food");
+  else if (e.key === "2") switchMode("movie");
+  else if (e.key === "3") switchMode("trip");
+  else if (e.key.toLowerCase() === "t") $("themeBtn").click();
+  else if (e.key.toLowerCase() === "m") $("soundBtn").click();
+  else if (e.key.toLowerCase() === "e") openModal();
+});
 
 // ================= СТАРТ =================
+history = STORE.get("history", []);
+recentWinners = STORE.get("recent", []);
 readURL();
 document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
 renderParams();
 updatePool();
 writeURL();
 drawWheel();
+renderHistory();
+syncSettingsUI();
 </script>
 </body>
 </html>
