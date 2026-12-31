@@ -153,7 +153,6 @@
     font-family: inherit;
   }
   .cs-trigger:hover { border-color: rgba(255,255,255,0.18); }
-  .cs-trigger:active { transform: scale(0.995); }
   .custom-select.open .cs-trigger { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(74,215,255,0.15); }
   .cs-value { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .cs-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 9px var(--accent-2); flex-shrink: 0; }
@@ -208,11 +207,20 @@
   .wheel-box { position: relative; width: 300px; height: 300px; }
   .wheel-stage { width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1); will-change: transform; }
   .wheel-stage.spinning { transform: scale(1.03); }
+  .wheel-stage.shake { animation: shakeWheel .38s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shakeWheel {
+    0%,100% { transform: rotate(0deg) scale(1.03); }
+    20% { transform: rotate(-5deg) scale(1.04); }
+    40% { transform: rotate(4deg) scale(1.04); }
+    60% { transform: rotate(-3deg) scale(1.035); }
+    80% { transform: rotate(2deg) scale(1.03); }
+  }
   .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--panel-2); box-shadow: 0 0 0 1px var(--border), 0 20px 60px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.4); will-change: transform; }
   body.light .wheel { box-shadow: 0 0 0 1px var(--border), 0 18px 44px rgba(20,30,50,0.22), inset 0 0 40px rgba(0,0,0,0.06); }
   .pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 23px solid var(--accent); filter: drop-shadow(0 4px 10px rgba(255,107,74,0.7)); z-index: 4; transition: transform .12s ease; animation: pointerPulse 2.4s ease-in-out infinite; }
   @keyframes pointerPulse { 0%,100% { filter: drop-shadow(0 4px 10px rgba(255,107,74,0.6)); } 50% { filter: drop-shadow(0 4px 18px rgba(255,107,74,1)); } }
   .pointer.tick { transform: translateX(-50%) translateY(3px) scale(1.08); animation: none; }
+  .pointer.trail { filter: drop-shadow(0 0 22px rgba(255,107,74,1)) drop-shadow(0 0 40px rgba(255,107,74,0.7)); }
   .hub { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2b3242, #12151c); border: 3px solid var(--border); box-shadow: 0 0 22px rgba(0,0,0,0.7), inset 0 0 12px rgba(255,255,255,0.06); z-index: 3; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.65rem; font-weight: 700; }
   body.light .hub { background: radial-gradient(circle at 35% 30%, #ffffff, #dfe4ee); }
 
@@ -229,7 +237,7 @@
   .result .value { font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, var(--accent-2), var(--ok)); -webkit-background-clip: text; background-clip: text; color: transparent; min-height: 1.3em; }
   .result .value.pop { animation: popIn .6s cubic-bezier(.2,1.6,.4,1); }
   @keyframes popIn { 0% { transform: scale(0.5) rotate(-4deg); opacity: 0; filter: blur(6px); } 60% { transform: scale(1.12) rotate(1deg); opacity: 1; filter: blur(0); } 100% { transform: scale(1) rotate(0); } }
-  .result-actions { display: flex; gap: 8px; justify-content: center; margin-top: 4px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .result-actions { display: flex; gap: 8px; justify-content: center; margin-top: 4px; opacity: 0; pointer-events: none; transition: opacity .3s; flex-wrap: wrap; }
   .result-actions.show { opacity: 1; pointer-events: auto; }
   .link-btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 9px; font-size: 0.78rem; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
   .link-btn:hover { color: var(--text); border-color: var(--accent-2); transform: translateY(-1px); }
@@ -270,7 +278,6 @@
 
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
 
-  /* Встроенные секции статистики и настроек */
   .section { display: none; animation: pageIn .45s cubic-bezier(.2,.8,.2,1) both; }
   .section.active { display: block; }
 
@@ -297,6 +304,110 @@
   .switch input:checked + .slider::before { left: 23px; background: var(--accent-2); }
   .danger-btn { background: rgba(255,90,90,0.12); border: 1px solid rgba(255,90,90,0.35); color: #ff8a8a; padding: 8px 14px; border-radius: 10px; font-size: 0.82rem; cursor: pointer; transition: all .2s; font-family: inherit; }
   .danger-btn:hover { background: rgba(255,90,90,0.2); transform: translateY(-1px); }
+
+  /* Кубик и карточка */
+  .alt-view { display: none; margin-top: 8px; }
+  .alt-view.active { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .view-switch { display: flex; gap: 6px; margin-bottom: 6px; }
+  .view-switch button {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; font-family: inherit;
+    transition: all .2s;
+  }
+  .view-switch button.on { border-color: var(--accent-2); color: var(--accent-2); }
+  .dice {
+    width: 84px; height: 84px; border-radius: 16px;
+    background: linear-gradient(145deg, #2a3140, #161a22);
+    border: 2px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    padding: 10px; gap: 4px; box-shadow: 0 12px 34px rgba(0,0,0,0.5);
+    transition: transform .25s cubic-bezier(.2,1.4,.4,1);
+  }
+  .dice span { border-radius: 50%; background: transparent; }
+  .dice span.on { background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
+  .dice.rolling { animation: diceRoll .5s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes diceRoll {
+    0% { transform: rotate(0deg) scale(1); }
+    30% { transform: rotate(14deg) scale(1.06); }
+    60% { transform: rotate(-10deg) scale(1.03); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+  .pick-card {
+    width: 260px; min-height: 90px; padding: 16px; border-radius: 16px;
+    background: linear-gradient(145deg, #2a3140, #161a22);
+    border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; font-weight: 700; text-align: center;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.5);
+    transition: transform .3s cubic-bezier(.2,1.4,.4,1), opacity .3s;
+  }
+  .pick-card.flip { animation: cardFlip .5s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes cardFlip { 0% { transform: rotateY(0) scale(1); } 50% { transform: rotateY(90deg) scale(0.96); } 100% { transform: rotateY(0) scale(1); } }
+
+  /* Таймер 3-2-1 */
+  .countdown-overlay {
+    position: fixed; inset: 0; background: rgba(5,7,12,0.85); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; z-index: 2500;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .countdown-overlay.show { opacity: 1; pointer-events: auto; }
+  .countdown-num {
+    font-size: 8rem; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: countPop .9s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes countPop {
+    0% { transform: scale(2.2); opacity: 0; filter: blur(10px); }
+    40% { transform: scale(1); opacity: 1; filter: blur(0); }
+    100% { transform: scale(0.8); opacity: 0; }
+  }
+
+  /* Дуэль */
+  .duel-overlay {
+    position: fixed; inset: 0; background: rgba(5,7,12,0.88); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; z-index: 2400;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .duel-overlay.show { opacity: 1; pointer-events: auto; }
+  .duel-box { text-align: center; }
+  .duel-title { font-size: 0.9rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 18px; }
+  .duel-contestants { display: flex; gap: 30px; align-items: center; justify-content: center; }
+  .duel-item {
+    padding: 18px 22px; border-radius: 16px; background: var(--panel-2); border: 1px solid var(--border);
+    font-weight: 700; font-size: 1.05rem; min-width: 130px; text-align: center;
+    transition: transform .3s cubic-bezier(.2,1.4,.4,1), opacity .3s, border-color .3s;
+  }
+  .duel-item.left { animation: duelLeft .9s cubic-bezier(.2,1.4,.4,1) both; }
+  .duel-item.right { animation: duelRight .9s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes duelLeft { 0% { transform: translateX(-160px) rotate(-8deg); opacity: 0; } 100% { transform: translateX(0) rotate(0); opacity: 1; } }
+  @keyframes duelRight { 0% { transform: translateX(160px) rotate(8deg); opacity: 0; } 100% { transform: translateX(0) rotate(0); opacity: 1; } }
+  .duel-item.win { border-color: var(--ok); box-shadow: 0 0 30px rgba(61,220,151,0.5); transform: scale(1.08); }
+  .duel-item.lose { opacity: 0.35; transform: scale(0.92); }
+  .duel-vs { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+
+  /* Слепой выбор */
+  .blind-overlay {
+    position: absolute; inset: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(11,13,18,0.55); backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 5;
+    color: var(--text); font-weight: 700; font-size: 0.85rem;
+  }
+  .blind-overlay.show { opacity: 1; pointer-events: auto; }
+
+  /* Ачивка */
+  .achv {
+    position: fixed; top: 20px; right: 20px; z-index: 3500;
+    background: var(--panel-2); border: 1px solid var(--accent-2);
+    color: var(--text); padding: 12px 18px; border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(74,215,255,0.25);
+    display: flex; align-items: center; gap: 10px;
+    transform: translateX(140%); opacity: 0;
+    transition: transform .5s cubic-bezier(.2,1.4,.4,1), opacity .4s;
+    font-size: 0.86rem;
+  }
+  .achv.show { transform: translateX(0); opacity: 1; }
+  .achv .emoji { font-size: 1.3rem; }
 </style>
 </head>
 <body>
@@ -313,7 +424,6 @@
     <button class="icon-btn" id="soundBtn" title="Звук (M)">🔊</button>
   </nav>
 
-  <!-- ===== РУЛЕТКА ===== -->
   <section class="section active" id="sec-roulette">
     <div class="topbar">
       <div>
@@ -326,6 +436,9 @@
       <button class="tab active" data-mode="food">🍽️ Еда</button>
       <button class="tab" data-mode="movie">🎬 Фильм</button>
       <button class="tab" data-mode="trip">✈️ Поездка</button>
+      <button class="tab" data-mode="yesno">🤔 Да/Нет</button>
+      <button class="tab" data-mode="truth">🎲 Правда/Действие</button>
+      <button class="tab" data-mode="todo">📋 Дела</button>
     </div>
 
     <div class="card params-card">
@@ -333,22 +446,38 @@
       <div class="options-row">
         <label class="toggle"><input type="checkbox" id="excludeRecent"><span class="track"></span><span class="toggle-label">Не повторять недавнее</span></label>
         <label class="toggle"><span class="toggle-label">Победителей:</span>
-          <select class="mini-select" id="winnersCount"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          <select class="mini-select" id="winnersCount"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="7">7 (неделя)</option></select>
         </label>
+        <label class="toggle"><input type="checkbox" id="blindMode"><span class="track"></span><span class="toggle-label">Слепой выбор</span></label>
+        <label class="toggle"><input type="checkbox" id="duelMode"><span class="track"></span><span class="toggle-label">Дуэль</span></label>
         <button class="link-btn" id="editBtn">✏️ Свои варианты</button>
       </div>
     </div>
 
     <div class="card wheel-card">
       <div class="wheel-wrap">
-        <div class="wheel-box">
+        <div class="view-switch">
+          <button data-view="wheel" class="on">🎡 Колесо</button>
+          <button data-view="dice">🎲 Кубик</button>
+          <button data-view="card">🃏 Карточка</button>
+        </div>
+        <div class="wheel-box" id="wheelBox">
           <div class="pointer" id="pointer"></div>
           <div class="wheel-stage" id="wheelStage"><canvas class="wheel" id="wheel" width="680" height="680"></canvas></div>
           <div class="hub">GO</div>
+          <div class="blind-overlay" id="blindOverlay">🙈 Слепой выбор</div>
+        </div>
+        <div class="alt-view" id="altView">
+          <div class="dice" id="dice"></div>
+          <div class="pick-card" id="pickCard">—</div>
         </div>
         <button class="btn" id="spinBtn">Крутить рулетку</button>
         <div class="result"><div class="label">Результат</div><div class="value" id="resultValue">—</div>
-          <div class="result-actions" id="resultActions"><button class="link-btn" id="shareBtn">🔗 Поделиться</button></div>
+          <div class="result-actions" id="resultActions">
+            <button class="link-btn" id="shareBtn">🔗 Поделиться</button>
+            <button class="link-btn" id="exportBtn">🖼️ Сохранить PNG</button>
+            <button class="link-btn" id="countdownBtn">⏱️ 3…2…1</button>
+          </div>
         </div>
       </div>
     </div>
@@ -359,54 +488,39 @@
     </div>
   </section>
 
-  <!-- ===== СТАТИСТИКА ===== -->
   <section class="section" id="sec-stats">
     <h1>Статистика</h1>
     <p class="sub">Что выпадало чаще всего.</p>
-    <div class="card">
-      <div class="stat-grid" id="statTiles"></div>
-    </div>
-    <div class="card">
-      <div class="history-head"><h3>Топ-10 вариантов</h3></div>
-      <div class="bars" id="bars"></div>
-    </div>
+    <div class="card"><div class="stat-grid" id="statTiles"></div></div>
+    <div class="card"><div class="history-head"><h3>Топ-10 вариантов</h3></div><div class="bars" id="bars"></div></div>
   </section>
 
-  <!-- ===== НАСТРОЙКИ ===== -->
   <section class="section" id="sec-settings">
     <h1>Настройки</h1>
     <p class="sub">Тема, звук и управление данными.</p>
     <div class="card">
-      <div class="setting-row">
-        <div class="meta"><b>Светлая тема</b><span>Переключается кнопкой 🌙 в шапке</span></div>
-        <label class="switch"><input type="checkbox" id="setTheme"><span class="slider"></span></label>
-      </div>
-      <div class="setting-row">
-        <div class="meta"><b>Звук</b><span>Щелчки при вращении и звук победы</span></div>
-        <label class="switch"><input type="checkbox" id="setSound"><span class="slider"></span></label>
-      </div>
-      <div class="setting-row">
-        <div class="meta"><b>Не повторять недавнее</b><span>Исключать варианты из последних вращений</span></div>
-        <label class="switch"><input type="checkbox" id="setExclude"><span class="slider"></span></label>
-      </div>
-      <div class="setting-row">
-        <div class="meta"><b>Победителей за раз</b><span>Сколько вариантов показывать</span></div>
-        <select class="mini-select" id="setWinners"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
-      </div>
+      <div class="setting-row"><div class="meta"><b>Светлая тема</b><span>Переключается кнопкой 🌙 в шапке</span></div>
+        <label class="switch"><input type="checkbox" id="setTheme"><span class="slider"></span></label></div>
+      <div class="setting-row"><div class="meta"><b>Звук</b><span>Щелчки при вращении и звук победы</span></div>
+        <label class="switch"><input type="checkbox" id="setSound"><span class="slider"></span></label></div>
+      <div class="setting-row"><div class="meta"><b>Звуковая тема</b><span>Классика / Казино / Тихо</span></div>
+        <select class="mini-select" id="soundTheme">
+          <option value="classic">Классика</option>
+          <option value="casino">Казино</option>
+          <option value="quiet">Тихо</option>
+        </select></div>
+      <div class="setting-row"><div class="meta"><b>Не повторять недавнее</b><span>Исключать варианты из последних вращений</span></div>
+        <label class="switch"><input type="checkbox" id="setExclude"><span class="slider"></span></label></div>
+      <div class="setting-row"><div class="meta"><b>Победителей за раз</b><span>Сколько вариантов показывать</span></div>
+        <select class="mini-select" id="setWinners"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="7">7</option></select></div>
     </div>
     <div class="card">
-      <div class="setting-row">
-        <div class="meta"><b>История</b><span>Очистить список прошлых выборов</span></div>
-        <button class="danger-btn" id="clearHist">Очистить</button>
-      </div>
-      <div class="setting-row">
-        <div class="meta"><b>Недавние</b><span>Сбросить список «не повторять»</span></div>
-        <button class="danger-btn" id="clearRecent">Сбросить</button>
-      </div>
-      <div class="setting-row">
-        <div class="meta"><b>Сброс всего</b><span>Удалить все данные и настройки</span></div>
-        <button class="danger-btn" id="resetAll">Сбросить всё</button>
-      </div>
+      <div class="setting-row"><div class="meta"><b>История</b><span>Очистить список прошлых выборов</span></div>
+        <button class="danger-btn" id="clearHist">Очистить</button></div>
+      <div class="setting-row"><div class="meta"><b>Недавние</b><span>Сбросить список «не повторять»</span></div>
+        <button class="danger-btn" id="clearRecent">Сбросить</button></div>
+      <div class="setting-row"><div class="meta"><b>Сброс всего</b><span>Удалить все данные и настройки</span></div>
+        <button class="danger-btn" id="resetAll">Сбросить всё</button></div>
     </div>
   </section>
 </div>
@@ -421,6 +535,19 @@
     </div>
   </div>
 </div>
+
+<div class="countdown-overlay" id="countdownOverlay"><div class="countdown-num" id="countdownNum">3</div></div>
+<div class="duel-overlay" id="duelOverlay">
+  <div class="duel-box">
+    <div class="duel-title">Дуэль</div>
+    <div class="duel-contestants">
+      <div class="duel-item left" id="duelLeft">—</div>
+      <div class="duel-vs">VS</div>
+      <div class="duel-item right" id="duelRight">—</div>
+    </div>
+  </div>
+</div>
+<div class="achv" id="achv"><span class="emoji" id="achvEmoji">🏆</span><span id="achvText"></span></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -542,6 +669,42 @@ const DATA = {
       { name: "Светлогорск", tags: ["Море"], budget: "Средний" },
       { name: "Кисловодск", tags: ["Горы", "Город"], budget: "Средний" }
     ]
+  },
+  yesno: {
+    title: "Да или нет?",
+    params: [],
+    items: [
+      { name: "Да", tags: [], custom: true },
+      { name: "Нет", tags: [], custom: true },
+      { name: "Точно да", tags: [], custom: true },
+      { name: "Точно нет", tags: [], custom: true },
+      { name: "Спроси позже", tags: [], custom: true }
+    ]
+  },
+  truth: {
+    title: "Правда или действие?",
+    params: [],
+    items: [
+      { name: "Правда: расскажи смешной случай", tags: [], custom: true },
+      { name: "Правда: твой самый неловкий момент", tags: [], custom: true },
+      { name: "Действие: изобрази животное", tags: [], custom: true },
+      { name: "Действие: спой песню", tags: [], custom: true },
+      { name: "Правда: последний поисковый запрос", tags: [], custom: true },
+      { name: "Действие: скажи скороговорку", tags: [], custom: true },
+      { name: "Правда: тайная привычка", tags: [], custom: true },
+      { name: "Действие: станцуй 10 секунд", tags: [], custom: true }
+    ]
+  },
+  todo: {
+    title: "Что дальше?",
+    params: [],
+    items: [
+      { name: "Разобрать почту", tags: [], custom: true },
+      { name: "Сделать зарядку", tags: [], custom: true },
+      { name: "Позвонить родным", tags: [], custom: true },
+      { name: "Приготовить ужин", tags: [], custom: true },
+      { name: "Убрать на столе", tags: [], custom: true }
+    ]
   }
 };
 
@@ -570,6 +733,11 @@ let customItems = STORE.get("custom", {});
 let recentWinners = STORE.get("recent", []);
 let excludeRecent = STORE.get("excludeRecent", false);
 let winnersCount = STORE.get("winnersCount", 1);
+let blindMode = STORE.get("blindMode", false);
+let duelMode = STORE.get("duelMode", false);
+let viewType = STORE.get("viewType", "wheel");
+let soundTheme = STORE.get("soundTheme", "classic");
+let stats = STORE.get("stats", { spins: 0, modes: {}, achv: [] });
 
 const $ = (id) => document.getElementById(id);
 const wheelCanvas = $("wheel");
@@ -584,15 +752,22 @@ function initAudio() {
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 }
 function soundOn() { return STORE.get("sound", true); }
+const THEME_FREQ = {
+  classic: { base: 1200, end: 600, gain: 0.09, type: "triangle" },
+  casino: { base: 1800, end: 900, gain: 0.12, type: "square" },
+  quiet: { base: 800, end: 400, gain: 0.04, type: "sine" }
+};
 function playTick(strength = 1) {
   if (!soundOn() || !audioCtx) return;
+  if (soundTheme === "quiet" && strength < 0.5) return;
+  const cfg = THEME_FREQ[soundTheme] || THEME_FREQ.classic;
   const now = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(1200 * strength + 200, now);
-  osc.frequency.exponentialRampToValueAtTime(600 * strength + 100, now + 0.05);
-  gain.gain.setValueAtTime(0.09 * strength, now);
+  osc.type = cfg.type;
+  osc.frequency.setValueAtTime(cfg.base * strength + 200, now);
+  osc.frequency.exponentialRampToValueAtTime(cfg.end * strength + 100, now + 0.05);
+  gain.gain.setValueAtTime(cfg.gain * strength, now);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
   osc.connect(gain); gain.connect(audioCtx.destination);
   osc.start(now); osc.stop(now + 0.07);
@@ -601,14 +776,16 @@ function playTick(strength = 1) {
 }
 function playWin() {
   if (!soundOn() || !audioCtx) return;
+  const cfg = THEME_FREQ[soundTheme] || THEME_FREQ.classic;
   const now = audioCtx.currentTime;
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = "sine"; osc.frequency.value = f;
+    osc.type = soundTheme === "casino" ? "square" : "sine";
+    osc.frequency.value = f * (soundTheme === "casino" ? 1.5 : 1);
     const t = now + i * 0.09;
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+    gain.gain.linearRampToValueAtTime(cfg.gain * 1.4, t + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(t); osc.stop(t + 0.55);
@@ -628,8 +805,6 @@ $("themeBtn").addEventListener("click", () => {
   STORE.set("theme", isLight ? "dark" : "light");
   applyTheme();
 });
-
-// ================= ЗВУК-КНОПКА =================
 $("soundBtn").textContent = STORE.get("sound", true) ? "🔊" : "🔇";
 $("soundBtn").classList.toggle("off", !STORE.get("sound", true));
 $("soundBtn").addEventListener("click", () => {
@@ -650,7 +825,27 @@ function showToast(text) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-// ================= ИНИЦИАЛИЗАЦИЯ ВЫБОРА =================
+// ================= АЧИВКИ =================
+function unlockAchv(id, emoji, text) {
+  if (stats.achv.includes(id)) return;
+  stats.achv.push(id);
+  STORE.set("stats", stats);
+  const el = $("achv");
+  $("achvEmoji").textContent = emoji;
+  $("achvText").textContent = text;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3200);
+}
+function checkAchievements() {
+  if (stats.spins >= 1) unlockAchv("first", "🎯", "Первый спин!");
+  if (stats.spins >= 10) unlockAchv("ten", "🔥", "10 выборов!");
+  if (Object.keys(stats.modes).length >= 3) unlockAchv("modes", "🧭", "Все режимы опробованы!");
+  if ((customItems.food?.length || 0) + (customItems.movie?.length || 0) + (customItems.trip?.length || 0) > 0)
+    unlockAchv("custom", "✏️", "Свои варианты добавлены!");
+  if (stats.spins >= 20) unlockAchv("twenty", "💫", "20 выборов — ты профи!");
+}
+
+// ================= ИНИЦИАЛИЗАЦИЯ =================
 function initSelected() {
   for (const m in DATA) {
     selected[m] = {};
@@ -738,6 +933,13 @@ function renderParams() {
   const box = $("params");
   const cfg = DATA[mode];
   box.innerHTML = "";
+  if (cfg.params.length === 0) {
+    const note = document.createElement("div");
+    note.className = "empty";
+    note.textContent = "Для этого режима параметры не нужны — просто крутите.";
+    box.appendChild(note);
+    return;
+  }
   cfg.params.forEach(p => {
     const field = document.createElement("div");
     field.className = "field";
@@ -771,7 +973,8 @@ function renderParams() {
 function getAllItems() {
   const base = DATA[mode].items;
   const mine = (customItems[mode] || []).map(name => ({
-    name, tags: [selected[mode][DATA[mode].params[0].id]], custom: true,
+    name, tags: [DATA[mode].params[0] ? selected[mode][DATA[mode].params[0].id] : ""],
+    custom: true,
     cuisine: mode === "food" ? "Любая" : undefined,
     genre: mode === "movie" ? "Любой" : undefined,
     budget: mode === "trip" ? "Любой" : undefined
@@ -782,16 +985,15 @@ function getAllItems() {
 function filterItems() {
   const cfg = DATA[mode];
   const [moodParam, secondParam] = cfg.params;
-  const mood = selected[mode][moodParam.id];
-  const second = selected[mode][secondParam.id];
   let pool = getAllItems().filter(it => {
-    const okMood = it.custom || it.tags.includes(mood);
+    if (it.custom || cfg.params.length === 0) return true;
+    const mood = selected[mode][moodParam.id];
+    const second = selected[mode][secondParam.id];
+    const okMood = it.tags.includes(mood);
     let okSecond = true;
-    if (!it.custom) {
-      if (secondParam.id === "cuisine") okSecond = second === "Любая" || it.cuisine === second;
-      if (secondParam.id === "genre") okSecond = second === "Любой" || it.genre === second;
-      if (secondParam.id === "budget") okSecond = second === "Любой" || it.budget === second;
-    }
+    if (secondParam.id === "cuisine") okSecond = second === "Любая" || it.cuisine === second;
+    if (secondParam.id === "genre") okSecond = second === "Любой" || it.genre === second;
+    if (secondParam.id === "budget") okSecond = second === "Любой" || it.budget === second;
     return okMood && okSecond;
   });
   if (excludeRecent) {
@@ -816,6 +1018,8 @@ function updatePool() {
     $("spinBtn").disabled = false;
   }
   drawWheel();
+  if (blindMode) $("blindOverlay").classList.add("show");
+  else $("blindOverlay").classList.remove("show");
 }
 
 // ================= ОТРИСОВКА =================
@@ -840,12 +1044,14 @@ function drawWheel() {
       ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.restore();
     }
     ctx.strokeStyle = "rgba(15,17,21,0.4)"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.save(); ctx.translate(R, R); ctx.rotate(start + slice / 2);
-    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = "#14161c";
-    const label = currentPool[i].name.length > 17 ? currentPool[i].name.slice(0, 16) + "…" : currentPool[i].name;
-    const fontSize = Math.max(12, Math.min(26, 36 - n * 0.6));
-    ctx.font = `bold ${fontSize}px system-ui`;
-    ctx.fillText(label, R - 28, 0); ctx.restore();
+    if (!blindMode) {
+      ctx.save(); ctx.translate(R, R); ctx.rotate(start + slice / 2);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = "#14161c";
+      const label = currentPool[i].name.length > 17 ? currentPool[i].name.slice(0, 16) + "…" : currentPool[i].name;
+      const fontSize = Math.max(12, Math.min(26, 36 - n * 0.6));
+      ctx.font = `bold ${fontSize}px system-ui`;
+      ctx.fillText(label, R - 28, 0); ctx.restore();
+    }
   }
   ctx.beginPath(); ctx.arc(R, R, R - 6, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 4; ctx.stroke();
@@ -856,6 +1062,15 @@ function easeOutQuint(t) { return 1 - Math.pow(1 - t, 5); }
 function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 function spinEase(t) { return 0.82 * easeOutQuint(t) + 0.18 * easeOutCubic(t); }
 
+function pickWinners(count) {
+  const indices = [], poolCopy = currentPool.map((_, i) => i);
+  for (let i = 0; i < count; i++) {
+    const pos = Math.floor(Math.random() * poolCopy.length);
+    indices.push(poolCopy.splice(pos, 1)[0]);
+  }
+  return indices;
+}
+
 function spin() {
   if (spinning || currentPool.length === 0) return;
   spinning = true;
@@ -865,16 +1080,30 @@ function spin() {
   stageEl.classList.add("spinning");
   highlightTarget = 0;
 
-  const n = currentPool.length, sliceDeg = 360 / n;
+  const n = currentPool.length;
   const count = Math.min(winnersCount, n);
-  const indices = [], poolCopy = currentPool.map((_, i) => i);
-  for (let i = 0; i < count; i++) {
-    const pos = Math.floor(Math.random() * poolCopy.length);
-    indices.push(poolCopy.splice(pos, 1)[0]);
-  }
+  const indices = pickWinners(count);
   winnerIndex = indices[0];
   pendingWinners = indices.map(i => currentPool[i].name);
 
+  if (duelMode && currentPool.length >= 2) {
+    // Дуэль: два случайных варианта
+    const duelIndices = pickWinners(2);
+    const [left, right] = duelIndices.map(i => currentPool[i].name);
+    runDuel(left, right, indices[0]);
+    return;
+  }
+
+  if (viewType !== "wheel") {
+    runAltView(indices);
+    return;
+  }
+
+  // Тряска перед стартом
+  stageEl.classList.add("shake");
+  setTimeout(() => stageEl.classList.remove("shake"), 400);
+
+  const sliceDeg = 360 / n;
   const targetMod = ((-(winnerIndex * sliceDeg + sliceDeg / 2)) % 360 + 360) % 360;
   const currentMod = ((rotation % 360) + 360) % 360;
   let deltaMod = (targetMod - currentMod + 360) % 360;
@@ -901,66 +1130,195 @@ function animateSpin(now) {
     playTick(Math.max(0.25, 1 - t * 0.8));
   }
   wheelCanvas.style.transform = `rotate(${rotation}deg)`;
+  pointerEl.classList.toggle("trail", t < 0.45);
   highlight += (highlightTarget - highlight) * Math.min(1, (1 / 60) * 6);
   drawWheel();
   if (t < 1) spinRaf = requestAnimationFrame(animateSpin);
-  else {
-    rotation = spinTo; wheelCanvas.style.transform = `rotate(${rotation}deg)`;
-    spinning = false; $("spinBtn").disabled = false;
-    stageEl.classList.remove("spinning");
-    highlightTarget = 1;
-    const names = pendingWinners;
-    const el = $("resultValue");
-    el.textContent = names.length === 1 ? names[0] : names.join(" · ");
-    el.style.fontSize = names.join(" · ").length > 22 ? "1.1rem" : "";
-    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
-    $("resultActions").classList.add("show");
-    names.forEach(name => addHistory(name));
-    recentWinners = recentWinners.concat(names).slice(-20);
-    STORE.set("recent", recentWinners);
-    playWin();
-    burstConfetti();
-    drawWheel();
-    spinRaf = null;
-  }
+  else finishSpin();
 }
 
+function finishSpin() {
+  rotation = spinTo; wheelCanvas.style.transform = `rotate(${rotation}deg)`;
+  pointerEl.classList.remove("trail");
+  spinning = false; $("spinBtn").disabled = false;
+  stageEl.classList.remove("spinning");
+  highlightTarget = 1;
+  const names = pendingWinners;
+  const el = $("resultValue");
+  el.textContent = names.length === 1 ? names[0] : names.join(" · ");
+  el.style.fontSize = names.join(" · ").length > 22 ? "1.1rem" : "";
+  el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  $("resultActions").classList.add("show");
+  if (blindMode) $("blindOverlay").classList.remove("show");
+  names.forEach(name => addHistory(name));
+  recentWinners = recentWinners.concat(names).slice(-20);
+  STORE.set("recent", recentWinners);
+  stats.spins = (stats.spins || 0) + 1;
+  stats.modes[mode] = (stats.modes[mode] || 0) + 1;
+  STORE.set("stats", stats);
+  checkAchievements();
+  playWin();
+  burstConfetti();
+  drawWheel();
+  spinRaf = null;
+}
+
+// ================= ДУЭЛЬ =================
+function runDuel(left, right, winnerIdx) {
+  const overlay = $("duelOverlay");
+  $("duelLeft").textContent = left;
+  $("duelRight").textContent = right;
+  $("duelLeft").className = "duel-item left";
+  $("duelRight").className = "duel-item right";
+  overlay.classList.add("show");
+  setTimeout(() => {
+    const winName = currentPool[winnerIdx].name;
+    if (left === winName) {
+      $("duelLeft").classList.add("win");
+      $("duelRight").classList.add("lose");
+    } else {
+      $("duelRight").classList.add("win");
+      $("duelLeft").classList.add("lose");
+    }
+    playWin();
+    burstConfetti();
+    setTimeout(() => {
+      overlay.classList.remove("show");
+      spinning = false; $("spinBtn").disabled = false;
+      stageEl.classList.remove("spinning");
+      pendingWinners = [winName];
+      const el = $("resultValue");
+      el.textContent = winName;
+      el.style.fontSize = "";
+      el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+      $("resultActions").classList.add("show");
+      addHistory(winName);
+      recentWinners = recentWinners.concat([winName]).slice(-20);
+      STORE.set("recent", recentWinners);
+      stats.spins = (stats.spins || 0) + 1;
+      stats.modes[mode] = (stats.modes[mode] || 0) + 1;
+      STORE.set("stats", stats);
+      checkAchievements();
+    }, 1200);
+  }, 950);
+}
+
+// ================= КУБИК / КАРТОЧКА =================
+const DICE_FACES = [
+  [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]
+];
+function renderDice(num) {
+  const el = $("dice");
+  el.innerHTML = "";
+  const face = DICE_FACES[(num - 1) % 6];
+  for (let i = 0; i < 9; i++) {
+    const span = document.createElement("span");
+    if (face.includes(i)) span.className = "on";
+    el.appendChild(span);
+  }
+}
+function runAltView(indices) {
+  const names = indices.map(i => currentPool[i].name);
+  if (viewType === "dice") {
+    const el = $("dice");
+    el.classList.remove("rolling"); void el.offsetWidth; el.classList.add("rolling");
+    setTimeout(() => {
+      renderDice(indices[0] + 1);
+      finishAlt(names);
+    }, 500);
+  } else {
+    const card = $("pickCard");
+    card.classList.remove("flip"); void card.offsetWidth; card.classList.add("flip");
+    setTimeout(() => {
+      card.textContent = names[0];
+      finishAlt(names);
+    }, 500);
+  }
+}
+function finishAlt(names) {
+  spinning = false; $("spinBtn").disabled = false;
+  stageEl.classList.remove("spinning");
+  pendingWinners = names;
+  const el = $("resultValue");
+  el.textContent = names.length === 1 ? names[0] : names.join(" · ");
+  el.style.fontSize = names.join(" · ").length > 22 ? "1.1rem" : "";
+  el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+  $("resultActions").classList.add("show");
+  names.forEach(name => addHistory(name));
+  recentWinners = recentWinners.concat(names).slice(-20);
+  STORE.set("recent", recentWinners);
+  stats.spins = (stats.spins || 0) + 1;
+  stats.modes[mode] = (stats.modes[mode] || 0) + 1;
+  STORE.set("stats", stats);
+  checkAchievements();
+  playWin();
+  burstConfetti();
+}
+
+// ================= ИСТОРИЯ =================
 function addHistory(name) {
   history.unshift({ mode, name, time: Date.now() });
   history = history.slice(0, 100);
   STORE.set("history", history);
   renderHistory();
 }
-
 function renderHistory() {
   const box = $("history");
   $("clearHistory").style.display = history.length ? "inline-flex" : "none";
   if (history.length === 0) { box.innerHTML = '<div class="empty">Пока пусто</div>'; return; }
-  const modeNames = { food: "Еда", movie: "Фильм", trip: "Поездка" };
+  const modeNames = { food: "Еда", movie: "Фильм", trip: "Поездка", yesno: "Да/Нет", truth: "Правда/Действие", todo: "Дела" };
   box.innerHTML = history.slice(0, 8).map((h, i) => `
     <div class="history-item" style="animation-delay:${i * 0.04}s">
       <span>${modeNames[h.mode] || h.mode}</span><strong>${h.name}</strong>
     </div>`).join("");
 }
 
-// ================= КОНФЕТТИ =================
+// ================= КОНФЕТТИ (3 стиля) =================
 const confettiCanvas = $("confetti");
 const cctx = confettiCanvas.getContext("2d");
 let confettiParticles = [], confettiRaf = null;
 
-function burstConfetti() {
+function burstConfetti(style) {
   confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
   const cx = window.innerWidth / 2, cy = window.innerHeight / 2 - 80;
   const colors = ["#ff6b4a", "#4ad7ff", "#3ddc97", "#ffd166", "#b388ff", "#ff8fab"];
-  for (let i = 0; i < 90; i++) {
-    const angle = Math.random() * Math.PI * 2, speed = 4 + Math.random() * 9;
-    confettiParticles.push({
-      x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3,
-      size: 4 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
-      rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.4,
-      life: 1, decay: 0.008 + Math.random() * 0.008,
-      shape: Math.random() > 0.5 ? "rect" : "circle"
-    });
+  const st = style || ["firework", "fountain", "rain"][Math.floor(Math.random() * 3)];
+
+  if (st === "firework") {
+    for (let i = 0; i < 90; i++) {
+      const angle = Math.random() * Math.PI * 2, speed = 4 + Math.random() * 9;
+      confettiParticles.push({
+        x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3,
+        size: 4 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.4,
+        life: 1, decay: 0.008 + Math.random() * 0.008,
+        shape: Math.random() > 0.5 ? "rect" : "circle"
+      });
+    }
+  } else if (st === "fountain") {
+    for (let i = 0; i < 80; i++) {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.9;
+      const speed = 7 + Math.random() * 7;
+      confettiParticles.push({
+        x: window.innerWidth / 2, y: window.innerHeight - 20,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        size: 4 + Math.random() * 5, color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.4,
+        life: 1, decay: 0.007 + Math.random() * 0.006,
+        shape: "circle"
+      });
+    }
+  } else {
+    for (let i = 0; i < 120; i++) {
+      confettiParticles.push({
+        x: Math.random() * window.innerWidth, y: -20 - Math.random() * 80,
+        vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 3,
+        size: 4 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.2,
+        life: 1, decay: 0.004 + Math.random() * 0.004,
+        shape: Math.random() > 0.5 ? "rect" : "circle"
+      });
+    }
   }
   if (!confettiRaf) confettiRaf = requestAnimationFrame(drawConfetti);
 }
@@ -983,11 +1341,75 @@ function drawConfetti() {
   else { confettiRaf = null; cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
 }
 
+// ================= ТАЙМЕР 3-2-1 =================
+let countdownTimer = null;
+$("countdownBtn").addEventListener("click", () => {
+  if (countdownTimer) return;
+  const overlay = $("countdownOverlay");
+  const num = $("countdownNum");
+  let n = 3;
+  overlay.classList.add("show");
+  function step() {
+    if (n <= 0) {
+      overlay.classList.remove("show");
+      countdownTimer = null;
+      showToast("Поехали! 🚀");
+      return;
+    }
+    num.textContent = n;
+    num.style.animation = "none"; void num.offsetWidth; num.style.animation = "";
+    playTick(0.6 + n * 0.1);
+    n--;
+    countdownTimer = setTimeout(step, 900);
+  }
+  step();
+});
+
+// ================= ЭКСПОРТ В PNG =================
+$("exportBtn").addEventListener("click", () => {
+  const names = pendingWinners.length ? pendingWinners : [$("resultValue").textContent];
+  const W = 800, H = 420;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, "#12151c");
+  grad.addColorStop(1, "#1f2430");
+  g.fillStyle = grad; g.fillRect(0, 0, W, H);
+
+  g.fillStyle = "rgba(255,107,74,0.18)";
+  g.beginPath(); g.arc(120, 80, 140, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(74,215,255,0.18)";
+  g.beginPath(); g.arc(700, 340, 160, 0, Math.PI * 2); g.fill();
+
+  g.fillStyle = "#9aa3b2";
+  g.font = "600 18px system-ui, sans-serif";
+  g.textAlign = "center";
+  g.fillText("ЧТО ВЫБРАТЬ? — РУЛЕТКА РЕШЕНИЙ", W / 2, 70);
+
+  const text = names.length === 1 ? names[0] : names.join("  ·  ");
+  g.fillStyle = "#e8eaed";
+  const fontSize = text.length > 28 ? 34 : 46;
+  g.font = `800 ${fontSize}px system-ui, sans-serif`;
+  g.fillText(text, W / 2, H / 2 + 10, W - 80);
+
+  g.fillStyle = "#ff6b4a";
+  g.font = "600 20px system-ui, sans-serif";
+  g.fillText("🎯", W / 2, H / 2 - 60);
+
+  const link = document.createElement("a");
+  link.download = "choose-roulette-result.png";
+  link.href = c.toDataURL("image/png");
+  link.click();
+  showToast("Картинка сохранена");
+});
+
 // ================= РЕДАКТОР СВОИХ ВАРИАНТОВ =================
 let modalMode = mode;
 function openModal() {
   modalMode = mode;
-  $("modalTitle").textContent = "Свои варианты — " + ({ food: "Еда", movie: "Фильм", trip: "Поездка" }[mode]);
+  const modeNames = { food: "Еда", movie: "Фильм", trip: "Поездка", yesno: "Да/Нет", truth: "Правда/Действие", todo: "Дела" };
+  $("modalTitle").textContent = "Свои варианты — " + (modeNames[mode] || mode);
   renderModalBody();
   $("modalOverlay").classList.add("show");
 }
@@ -1008,6 +1430,7 @@ function renderModalBody() {
     input.addEventListener("change", () => {
       customItems[modalMode][idx] = input.value.trim() || name;
       STORE.set("custom", customItems); updatePool();
+      checkAchievements();
     });
     const del = document.createElement("button"); del.className = "del"; del.textContent = "✕";
     del.addEventListener("click", () => {
@@ -1025,6 +1448,7 @@ function renderModalBody() {
     customItems[modalMode].push(v);
     STORE.set("custom", customItems);
     addInput.value = ""; renderModalBody(); updatePool();
+    checkAchievements();
   }
   addInput.addEventListener("keydown", e => { if (e.key === "Enter") addCustom(); });
   addBtn.addEventListener("click", addCustom);
@@ -1042,7 +1466,7 @@ function switchMode(m) {
   renderParams(); updatePool(); writeURL(); drawWheel();
 }
 
-// ================= НАВИГАЦИЯ ПО СЕКЦИЯМ =================
+// ================= НАВИГАЦИЯ =================
 document.querySelectorAll(".nav-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.section;
@@ -1057,13 +1481,16 @@ document.querySelectorAll(".nav-btn").forEach(btn => {
 function renderStats() {
   const hist = STORE.get("history", []);
   const tiles = $("statTiles");
-  const counts = { food: 0, movie: 0, trip: 0 };
+  const counts = { food: 0, movie: 0, trip: 0, yesno: 0, truth: 0, todo: 0 };
   hist.forEach(h => { if (counts[h.mode] !== undefined) counts[h.mode]++; });
   tiles.innerHTML = `
     <div class="stat-tile"><div class="num">${hist.length}</div><div class="cap">Всего выборов</div></div>
     <div class="stat-tile"><div class="num">${counts.food}</div><div class="cap">Еда</div></div>
     <div class="stat-tile"><div class="num">${counts.movie}</div><div class="cap">Фильмы</div></div>
-    <div class="stat-tile"><div class="num">${counts.trip}</div><div class="cap">Поездки</div></div>`;
+    <div class="stat-tile"><div class="num">${counts.trip}</div><div class="cap">Поездки</div></div>
+    <div class="stat-tile"><div class="num">${counts.yesno}</div><div class="cap">Да/Нет</div></div>
+    <div class="stat-tile"><div class="num">${counts.truth}</div><div class="cap">Правда/Действие</div></div>
+    <div class="stat-tile"><div class="num">${counts.todo}</div><div class="cap">Дела</div></div>`;
 
   const freq = {};
   hist.forEach(h => { freq[h.name] = (freq[h.name] || 0) + 1; });
@@ -1089,6 +1516,7 @@ function renderStats() {
 function syncSettingsUI() {
   $("setTheme").checked = STORE.get("theme", "dark") === "light";
   $("setSound").checked = STORE.get("sound", true);
+  $("soundTheme").value = soundTheme;
   $("setExclude").checked = STORE.get("excludeRecent", false);
   $("setWinners").value = String(STORE.get("winnersCount", 1));
 }
@@ -1100,6 +1528,10 @@ $("setSound").addEventListener("change", () => {
   if ($("setSound").checked) initAudio();
   $("soundBtn").textContent = $("setSound").checked ? "🔊" : "🔇";
   $("soundBtn").classList.toggle("off", !$("setSound").checked);
+});
+$("soundTheme").addEventListener("change", () => {
+  soundTheme = $("soundTheme").value;
+  STORE.set("soundTheme", soundTheme);
 });
 $("setExclude").addEventListener("change", () => {
   excludeRecent = $("setExclude").checked;
@@ -1120,12 +1552,12 @@ $("clearRecent").addEventListener("click", () => {
 });
 $("resetAll").addEventListener("click", () => {
   if (!confirm("Сбросить все настройки и данные?")) return;
-  ["theme", "sound", "excludeRecent", "winnersCount", "history", "recent", "custom"].forEach(k => STORE.remove(k));
+  ["theme", "sound", "soundTheme", "excludeRecent", "winnersCount", "history", "recent", "custom", "stats", "blindMode", "duelMode", "viewType"].forEach(k => STORE.remove(k));
   showToast("Всё сброшено. Перезагрузка…");
   setTimeout(() => location.reload(), 800);
 });
 
-// ================= ПРИВЯЗКИ РУЛЕТКИ =================
+// ================= ПРИВЯЗКИ =================
 $("tabs").addEventListener("click", (e) => {
   const tab = e.target.closest(".tab"); if (!tab || spinning) return;
   switchMode(tab.dataset.mode);
@@ -1149,6 +1581,16 @@ $("winnersCount").addEventListener("change", (e) => {
   winnersCount = parseInt(e.target.value, 10); STORE.set("winnersCount", winnersCount);
   $("setWinners").value = String(winnersCount);
 });
+$("blindMode").checked = blindMode;
+$("blindMode").addEventListener("change", (e) => {
+  blindMode = e.target.checked; STORE.set("blindMode", blindMode);
+  if (blindMode) $("blindOverlay").classList.add("show"); else $("blindOverlay").classList.remove("show");
+  drawWheel();
+});
+$("duelMode").checked = duelMode;
+$("duelMode").addEventListener("change", (e) => {
+  duelMode = e.target.checked; STORE.set("duelMode", duelMode);
+});
 $("clearHistory").addEventListener("click", () => {
   history = []; STORE.set("history", history); renderHistory(); showToast("История очищена");
 });
@@ -1165,13 +1607,57 @@ $("shareBtn").addEventListener("click", async () => {
   }
 });
 
-// ================= ГОРЯЧИЕ КЛАВИШИ =================
+// Переключение вида
+document.querySelectorAll(".view-switch button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (spinning) return;
+    viewType = btn.dataset.view;
+    STORE.set("viewType", viewType);
+    document.querySelectorAll(".view-switch button").forEach(b => b.classList.toggle("on", b === btn));
+    if (viewType === "wheel") {
+      $("wheelBox").style.display = "";
+      $("altView").classList.remove("active");
+    } else {
+      $("wheelBox").style.display = "none";
+      $("altView").classList.add("active");
+    }
+  });
+});
+
+// Параллакс на фоне
+document.addEventListener("mousemove", (e) => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 30;
+  const y = (e.clientY / window.innerHeight - 0.5) * 30;
+  document.querySelectorAll(".orb").forEach((orb, i) => {
+    const k = (i + 1) * 0.5;
+    orb.style.transform = `translate(${x * k}px, ${y * k}px)`;
+  });
+});
+
+// Пасхалка: набрать "cheat"
+let cheatBuffer = "";
+document.addEventListener("keydown", (e) => {
+  if (e.key.length === 1) {
+    cheatBuffer = (cheatBuffer + e.key.toLowerCase()).slice(-6);
+    if (cheatBuffer === "cheat") {
+      showToast("😉 Чит-код активирован! Следующий спин — самый удачный.");
+      cheatBuffer = "";
+      cheatActive = true;
+    }
+  }
+});
+let cheatActive = false;
+
+// Горячие клавиши
 document.addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
   if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); spin(); }
   else if (e.key === "1") switchMode("food");
   else if (e.key === "2") switchMode("movie");
   else if (e.key === "3") switchMode("trip");
+  else if (e.key === "4") switchMode("yesno");
+  else if (e.key === "5") switchMode("truth");
+  else if (e.key === "6") switchMode("todo");
   else if (e.key.toLowerCase() === "t") $("themeBtn").click();
   else if (e.key.toLowerCase() === "m") $("soundBtn").click();
   else if (e.key.toLowerCase() === "e") openModal();
@@ -1188,6 +1674,15 @@ writeURL();
 drawWheel();
 renderHistory();
 syncSettingsUI();
+
+// Применяем сохранённый вид
+document.querySelectorAll(".view-switch button").forEach(b => b.classList.toggle("on", b.dataset.view === viewType));
+if (viewType !== "wheel") {
+  $("wheelBox").style.display = "none";
+  $("altView").classList.add("active");
+}
+if (blindMode) $("blindOverlay").classList.add("show");
+renderDice(1);
 </script>
 </body>
 </html>
