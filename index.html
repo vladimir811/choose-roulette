@@ -307,41 +307,72 @@
 
   /* Кубик и карточка */
   .alt-view { display: none; margin-top: 8px; }
-  .alt-view.active { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .alt-view.active { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .view-switch { display: flex; gap: 6px; margin-bottom: 6px; }
   .view-switch button {
     background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
     padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; font-family: inherit;
     transition: all .2s;
   }
-  .view-switch button.on { border-color: var(--accent-2); color: var(--accent-2); }
-  .dice {
-    width: 84px; height: 84px; border-radius: 16px;
+  .view-switch button.on { border-color: var(--accent-2); color: var(--accent-2); box-shadow: 0 0 12px rgba(74,215,255,0.18); }
+
+  /* Кубик 3D */
+  .dice-scene { width: 110px; height: 110px; perspective: 700px; }
+  .dice-3d {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1.1s cubic-bezier(.2,.8,.2,1);
+  }
+  .dice-face {
+    position: absolute; inset: 0;
     background: linear-gradient(145deg, #2a3140, #161a22);
     border: 2px solid var(--border);
+    border-radius: 16px;
     display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-    padding: 10px; gap: 4px; box-shadow: 0 12px 34px rgba(0,0,0,0.5);
-    transition: transform .25s cubic-bezier(.2,1.4,.4,1);
+    padding: 12px; gap: 5px;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.5);
+    backface-visibility: hidden;
   }
-  .dice span { border-radius: 50%; background: transparent; }
-  .dice span.on { background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
-  .dice.rolling { animation: diceRoll .5s cubic-bezier(.36,.07,.19,.97); }
-  @keyframes diceRoll {
-    0% { transform: rotate(0deg) scale(1); }
-    30% { transform: rotate(14deg) scale(1.06); }
-    60% { transform: rotate(-10deg) scale(1.03); }
-    100% { transform: rotate(0deg) scale(1); }
+  .dice-face span { border-radius: 50%; background: transparent; }
+  .dice-face span.on { background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
+  /* Шесть граней */
+  .dice-face.f1 { transform: translateZ(55px); }
+  .dice-face.f2 { transform: rotateY(180deg) translateZ(55px); }
+  .dice-face.f3 { transform: rotateY(90deg) translateZ(55px); }
+  .dice-face.f4 { transform: rotateY(-90deg) translateZ(55px); }
+  .dice-face.f5 { transform: rotateX(90deg) translateZ(55px); }
+  .dice-face.f6 { transform: rotateX(-90deg) translateZ(55px); }
+
+  /* Карточка 3D */
+  .card-scene { width: 280px; height: 110px; perspective: 900px; }
+  .pick-card-3d {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d;
+    transition: transform .9s cubic-bezier(.2,.8,.2,1);
   }
-  .pick-card {
-    width: 260px; min-height: 90px; padding: 16px; border-radius: 16px;
-    background: linear-gradient(145deg, #2a3140, #161a22);
-    border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
-    font-size: 1.1rem; font-weight: 700; text-align: center;
+  .pick-card-3d.flip { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px; text-align: center; font-weight: 700;
+    backface-visibility: hidden;
+    border: 2px solid var(--border);
     box-shadow: 0 12px 34px rgba(0,0,0,0.5);
-    transition: transform .3s cubic-bezier(.2,1.4,.4,1), opacity .3s;
   }
-  .pick-card.flip { animation: cardFlip .5s cubic-bezier(.2,1.4,.4,1); }
-  @keyframes cardFlip { 0% { transform: rotateY(0) scale(1); } 50% { transform: rotateY(90deg) scale(0.96); } 100% { transform: rotateY(0) scale(1); } }
+  .card-face.front {
+    background: linear-gradient(145deg, #2a3140, #161a22);
+    color: var(--muted); font-size: 1.6rem;
+    background-image: repeating-linear-gradient(45deg, rgba(74,215,255,0.08) 0 10px, transparent 10px 20px), linear-gradient(145deg, #2a3140, #161a22);
+  }
+  .card-face.back {
+    background: linear-gradient(145deg, #232a38, #141821);
+    color: var(--text); font-size: 1.05rem;
+    transform: rotateY(180deg);
+  }
+  body.light .dice-face, body.light .card-face.front, body.light .card-face.back {
+    background: linear-gradient(145deg, #ffffff, #e9edf6);
+    color: var(--text);
+  }
 
   /* Таймер 3-2-1 */
   .countdown-overlay {
@@ -468,8 +499,22 @@
           <div class="blind-overlay" id="blindOverlay">🙈 Слепой выбор</div>
         </div>
         <div class="alt-view" id="altView">
-          <div class="dice" id="dice"></div>
-          <div class="pick-card" id="pickCard">—</div>
+          <div class="dice-scene" id="diceScene">
+            <div class="dice-3d" id="dice3d">
+              <div class="dice-face f1" data-face="1"></div>
+              <div class="dice-face f2" data-face="2"></div>
+              <div class="dice-face f3" data-face="3"></div>
+              <div class="dice-face f4" data-face="4"></div>
+              <div class="dice-face f5" data-face="5"></div>
+              <div class="dice-face f6" data-face="6"></div>
+            </div>
+          </div>
+          <div class="card-scene" id="cardScene" style="display:none">
+            <div class="pick-card-3d" id="pickCard3d">
+              <div class="card-face front">?</div>
+              <div class="card-face back" id="cardBack">—</div>
+            </div>
+          </div>
         </div>
         <button class="btn" id="spinBtn">Крутить рулетку</button>
         <div class="result"><div class="label">Результат</div><div class="value" id="resultValue">—</div>
@@ -738,6 +783,7 @@ let duelMode = STORE.get("duelMode", false);
 let viewType = STORE.get("viewType", "wheel");
 let soundTheme = STORE.get("soundTheme", "classic");
 let stats = STORE.get("stats", { spins: 0, modes: {}, achv: [] });
+let cheatActive = false;
 
 const $ = (id) => document.getElementById(id);
 const wheelCanvas = $("wheel");
@@ -1020,6 +1066,7 @@ function updatePool() {
   drawWheel();
   if (blindMode) $("blindOverlay").classList.add("show");
   else $("blindOverlay").classList.remove("show");
+  if (viewType === "card") resetCard();
 }
 
 // ================= ОТРИСОВКА =================
@@ -1087,7 +1134,6 @@ function spin() {
   pendingWinners = indices.map(i => currentPool[i].name);
 
   if (duelMode && currentPool.length >= 2) {
-    // Дуэль: два случайных варианта
     const duelIndices = pickWinners(2);
     const [left, right] = duelIndices.map(i => currentPool[i].name);
     runDuel(left, right, indices[0]);
@@ -1099,7 +1145,6 @@ function spin() {
     return;
   }
 
-  // Тряска перед стартом
   stageEl.classList.add("shake");
   setTimeout(() => stageEl.classList.remove("shake"), 400);
 
@@ -1203,38 +1248,92 @@ function runDuel(left, right, winnerIdx) {
   }, 950);
 }
 
-// ================= КУБИК / КАРТОЧКА =================
-const DICE_FACES = [
-  [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]
-];
-function renderDice(num) {
-  const el = $("dice");
-  el.innerHTML = "";
-  const face = DICE_FACES[(num - 1) % 6];
-  for (let i = 0; i < 9; i++) {
-    const span = document.createElement("span");
-    if (face.includes(i)) span.className = "on";
-    el.appendChild(span);
-  }
+// ================= КУБИК 3D =================
+const DICE_FACES = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8]
+};
+// Ориентации, чтобы нужная грань смотрела на зрителя (f1 — передняя)
+const DICE_ROT = {
+  1: { x: 0, y: 0 },
+  2: { x: 0, y: 180 },
+  3: { x: 0, y: -90 },
+  4: { x: 0, y: 90 },
+  5: { x: -90, y: 0 },
+  6: { x: 90, y: 0 }
+};
+
+function initDice() {
+  document.querySelectorAll(".dice-face").forEach(face => {
+    const num = parseInt(face.dataset.face, 10);
+    face.innerHTML = "";
+    for (let i = 0; i < 9; i++) {
+      const span = document.createElement("span");
+      if (DICE_FACES[num].includes(i)) span.className = "on";
+      face.appendChild(span);
+    }
+  });
 }
+
+let diceExtraX = 0, diceExtraY = 0;
+function rollDice(faceNum) {
+  const d = $("dice3d");
+  const base = DICE_ROT[faceNum] || { x: 0, y: 0 };
+  diceExtraX += 720;
+  diceExtraY += 720;
+  const rotX = base.x + diceExtraX;
+  const rotY = base.y + diceExtraY;
+  d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+}
+
+// ================= КАРТОЧКА 3D =================
+function resetCard() {
+  const c = $("pickCard3d");
+  c.classList.remove("flip");
+  $("cardBack").textContent = "—";
+}
+let cardTimeout = null;
+function flipCard(text) {
+  const c = $("pickCard3d");
+  c.classList.remove("flip");
+  void c.offsetWidth;
+  if (cardTimeout) clearTimeout(cardTimeout);
+  cardTimeout = setTimeout(() => {
+    $("cardBack").textContent = text;
+    c.classList.add("flip");
+    setTimeout(() => {
+      // оставляем карточку повёрнутой, чтобы было видно результат
+      cardTimeout = null;
+    }, 900);
+  }, 60);
+}
+
+// ================= АЛЬТ-ВИД =================
 function runAltView(indices) {
   const names = indices.map(i => currentPool[i].name);
   if (viewType === "dice") {
-    const el = $("dice");
-    el.classList.remove("rolling"); void el.offsetWidth; el.classList.add("rolling");
-    setTimeout(() => {
-      renderDice(indices[0] + 1);
-      finishAlt(names);
-    }, 500);
+    const faceNum = (indices[0] % 6) + 1;
+    rollDice(faceNum);
+    // Перебор граней для «казино-эффекта»
+    let steps = 0;
+    const interval = setInterval(() => {
+      steps++;
+      if (steps >= 8) { clearInterval(interval); return; }
+      const randFace = Math.floor(Math.random() * 6) + 1;
+      const d = $("dice3d");
+      d.style.transform = `rotateX(${DICE_ROT[randFace].x + diceExtraX}deg) rotateY(${DICE_ROT[randFace].y + diceExtraY}deg)`;
+    }, 90);
+    setTimeout(() => finishAlt(names), 1150);
   } else {
-    const card = $("pickCard");
-    card.classList.remove("flip"); void card.offsetWidth; card.classList.add("flip");
-    setTimeout(() => {
-      card.textContent = names[0];
-      finishAlt(names);
-    }, 500);
+    flipCard(names[0]);
+    setTimeout(() => finishAlt(names), 1050);
   }
 }
+
 function finishAlt(names) {
   spinning = false; $("spinBtn").disabled = false;
   stageEl.classList.remove("spinning");
@@ -1608,19 +1707,28 @@ $("shareBtn").addEventListener("click", async () => {
 });
 
 // Переключение вида
+function applyViewType() {
+  document.querySelectorAll(".view-switch button").forEach(b => b.classList.toggle("on", b.dataset.view === viewType));
+  if (viewType === "wheel") {
+    $("wheelBox").style.display = "";
+    $("altView").classList.remove("active");
+    $("diceScene").style.display = "none";
+    $("cardScene").style.display = "none";
+  } else {
+    $("wheelBox").style.display = "none";
+    $("altView").classList.add("active");
+    $("diceScene").style.display = viewType === "dice" ? "" : "none";
+    $("cardScene").style.display = viewType === "card" ? "" : "none";
+    if (viewType === "card") resetCard();
+  }
+  $("spinBtn").textContent = viewType === "wheel" ? "Крутить рулетку" : (viewType === "dice" ? "Бросить кубик" : "Вытянуть карточку");
+}
 document.querySelectorAll(".view-switch button").forEach(btn => {
   btn.addEventListener("click", () => {
     if (spinning) return;
     viewType = btn.dataset.view;
     STORE.set("viewType", viewType);
-    document.querySelectorAll(".view-switch button").forEach(b => b.classList.toggle("on", b === btn));
-    if (viewType === "wheel") {
-      $("wheelBox").style.display = "";
-      $("altView").classList.remove("active");
-    } else {
-      $("wheelBox").style.display = "none";
-      $("altView").classList.add("active");
-    }
+    applyViewType();
   });
 });
 
@@ -1634,19 +1742,18 @@ document.addEventListener("mousemove", (e) => {
   });
 });
 
-// Пасхалка: набрать "cheat"
+// Пасхалка
 let cheatBuffer = "";
 document.addEventListener("keydown", (e) => {
   if (e.key.length === 1) {
     cheatBuffer = (cheatBuffer + e.key.toLowerCase()).slice(-6);
     if (cheatBuffer === "cheat") {
-      showToast("😉 Чит-код активирован! Следующий спин — самый удачный.");
+      showToast("😉 Чит-код активирован!");
       cheatBuffer = "";
       cheatActive = true;
     }
   }
 });
-let cheatActive = false;
 
 // Горячие клавиши
 document.addEventListener("keydown", (e) => {
@@ -1674,15 +1781,9 @@ writeURL();
 drawWheel();
 renderHistory();
 syncSettingsUI();
-
-// Применяем сохранённый вид
-document.querySelectorAll(".view-switch button").forEach(b => b.classList.toggle("on", b.dataset.view === viewType));
-if (viewType !== "wheel") {
-  $("wheelBox").style.display = "none";
-  $("altView").classList.add("active");
-}
+initDice();
+applyViewType();
 if (blindMode) $("blindOverlay").classList.add("show");
-renderDice(1);
 </script>
 </body>
 </html>
