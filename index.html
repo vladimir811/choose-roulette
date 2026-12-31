@@ -316,8 +316,8 @@
   }
   .view-switch button.on { border-color: var(--accent-2); color: var(--accent-2); box-shadow: 0 0 12px rgba(74,215,255,0.18); }
 
-  /* Кубик 3D */
-  .dice-scene { width: 110px; height: 110px; perspective: 700px; }
+  /* Кубик 3D — на гранях названия вариантов */
+  .dice-scene { width: 130px; height: 130px; perspective: 800px; }
   .dice-3d {
     width: 100%; height: 100%; position: relative;
     transform-style: preserve-3d;
@@ -327,21 +327,25 @@
     position: absolute; inset: 0;
     background: linear-gradient(145deg, #2a3140, #161a22);
     border: 2px solid var(--border);
-    border-radius: 16px;
-    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-    padding: 12px; gap: 5px;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px; text-align: center;
+    font-size: 0.72rem; font-weight: 700; line-height: 1.15;
+    color: var(--text);
     box-shadow: inset 0 0 24px rgba(0,0,0,0.5);
     backface-visibility: hidden;
+    overflow: hidden;
   }
-  .dice-face span { border-radius: 50%; background: transparent; }
-  .dice-face span.on { background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
-  /* Шесть граней */
-  .dice-face.f1 { transform: translateZ(55px); }
-  .dice-face.f2 { transform: rotateY(180deg) translateZ(55px); }
-  .dice-face.f3 { transform: rotateY(90deg) translateZ(55px); }
-  .dice-face.f4 { transform: rotateY(-90deg) translateZ(55px); }
-  .dice-face.f5 { transform: rotateX(90deg) translateZ(55px); }
-  .dice-face.f6 { transform: rotateX(-90deg) translateZ(55px); }
+  body.light .dice-face {
+    background: linear-gradient(145deg, #ffffff, #e9edf6);
+    color: var(--text);
+  }
+  .dice-face.f1 { transform: translateZ(65px); }
+  .dice-face.f2 { transform: rotateY(180deg) translateZ(65px); }
+  .dice-face.f3 { transform: rotateY(90deg) translateZ(65px); }
+  .dice-face.f4 { transform: rotateY(-90deg) translateZ(65px); }
+  .dice-face.f5 { transform: rotateX(90deg) translateZ(65px); }
+  .dice-face.f6 { transform: rotateX(-90deg) translateZ(65px); }
 
   /* Карточка 3D */
   .card-scene { width: 280px; height: 110px; perspective: 900px; }
@@ -369,7 +373,7 @@
     color: var(--text); font-size: 1.05rem;
     transform: rotateY(180deg);
   }
-  body.light .dice-face, body.light .card-face.front, body.light .card-face.back {
+  body.light .card-face.front, body.light .card-face.back {
     background: linear-gradient(145deg, #ffffff, #e9edf6);
     color: var(--text);
   }
@@ -1064,6 +1068,7 @@ function updatePool() {
     $("spinBtn").disabled = false;
   }
   drawWheel();
+  updateDiceFaces();
   if (blindMode) $("blindOverlay").classList.add("show");
   else $("blindOverlay").classList.remove("show");
   if (viewType === "card") resetCard();
@@ -1248,16 +1253,7 @@ function runDuel(left, right, winnerIdx) {
   }, 950);
 }
 
-// ================= КУБИК 3D =================
-const DICE_FACES = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8]
-};
-// Ориентации, чтобы нужная грань смотрела на зрителя (f1 — передняя)
+// ================= КУБИК 3D (на гранях — названия) =================
 const DICE_ROT = {
   1: { x: 0, y: 0 },
   2: { x: 0, y: 180 },
@@ -1267,15 +1263,16 @@ const DICE_ROT = {
   6: { x: 90, y: 0 }
 };
 
-function initDice() {
+let diceFaces = ["—", "—", "—", "—", "—", "—"];
+function updateDiceFaces() {
+  const n = currentPool.length;
+  diceFaces = [];
+  for (let i = 0; i < 6; i++) {
+    diceFaces.push(n > 0 ? currentPool[i % n].name : "—");
+  }
   document.querySelectorAll(".dice-face").forEach(face => {
-    const num = parseInt(face.dataset.face, 10);
-    face.innerHTML = "";
-    for (let i = 0; i < 9; i++) {
-      const span = document.createElement("span");
-      if (DICE_FACES[num].includes(i)) span.className = "on";
-      face.appendChild(span);
-    }
+    const idx = parseInt(face.dataset.face, 10) - 1;
+    face.textContent = diceFaces[idx] || "—";
   });
 }
 
@@ -1285,9 +1282,7 @@ function rollDice(faceNum) {
   const base = DICE_ROT[faceNum] || { x: 0, y: 0 };
   diceExtraX += 720;
   diceExtraY += 720;
-  const rotX = base.x + diceExtraX;
-  const rotY = base.y + diceExtraY;
-  d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  d.style.transform = `rotateX(${base.x + diceExtraX}deg) rotateY(${base.y + diceExtraY}deg)`;
 }
 
 // ================= КАРТОЧКА 3D =================
@@ -1305,10 +1300,7 @@ function flipCard(text) {
   cardTimeout = setTimeout(() => {
     $("cardBack").textContent = text;
     c.classList.add("flip");
-    setTimeout(() => {
-      // оставляем карточку повёрнутой, чтобы было видно результат
-      cardTimeout = null;
-    }, 900);
+    cardTimeout = null;
   }, 60);
 }
 
@@ -1316,8 +1308,25 @@ function flipCard(text) {
 function runAltView(indices) {
   const names = indices.map(i => currentPool[i].name);
   if (viewType === "dice") {
-    const faceNum = (indices[0] % 6) + 1;
-    rollDice(faceNum);
+    // Кладём победителя на случайную грань, остальные — любые другие из пула
+    const winnerName = names[0];
+    const winnerFace = Math.floor(Math.random() * 6) + 1;
+    const others = currentPool
+      .map(it => it.name)
+      .filter(n => n !== winnerName)
+      .sort(() => Math.random() - 0.5);
+    const newFaces = [];
+    for (let i = 0; i < 6; i++) {
+      if (i === winnerFace - 1) newFaces.push(winnerName);
+      else newFaces.push(others[i % Math.max(1, others.length)] || winnerName);
+    }
+    diceFaces = newFaces;
+    document.querySelectorAll(".dice-face").forEach(face => {
+      const idx = parseInt(face.dataset.face, 10) - 1;
+      face.textContent = diceFaces[idx];
+    });
+
+    rollDice(winnerFace);
     // Перебор граней для «казино-эффекта»
     let steps = 0;
     const interval = setInterval(() => {
@@ -1720,6 +1729,7 @@ function applyViewType() {
     $("diceScene").style.display = viewType === "dice" ? "" : "none";
     $("cardScene").style.display = viewType === "card" ? "" : "none";
     if (viewType === "card") resetCard();
+    if (viewType === "dice") updateDiceFaces();
   }
   $("spinBtn").textContent = viewType === "wheel" ? "Крутить рулетку" : (viewType === "dice" ? "Бросить кубик" : "Вытянуть карточку");
 }
@@ -1781,7 +1791,7 @@ writeURL();
 drawWheel();
 renderHistory();
 syncSettingsUI();
-initDice();
+updateDiceFaces();
 applyViewType();
 if (blindMode) $("blindOverlay").classList.add("show");
 </script>
